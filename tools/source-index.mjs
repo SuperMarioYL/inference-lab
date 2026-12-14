@@ -58,7 +58,7 @@ try {
         String(i + 1).padStart(2, '0') +
         ' ' +
         c.name +
-        '](https://ucm-system.github.io/inference-lab/#setup?case=' +
+        '](https://inference-lab.ucm.lei6393.com/#setup?case=' +
         (i + 1) +
         ')　' +
         c.desc,
@@ -84,7 +84,7 @@ try {
     const info = inspectTarget(trace, e, selected)
     const status = positionStatus(trace, e, selected, info, blockTransfers(trace, e, selected), e.at)
     output.push(
-      `| [${String(e.id + 1).padStart(2, '0')} ${e.title}](https://ucm-system.github.io/inference-lab/#run?case=3&step=${e.id}) | ${e.actor} · ${focusNames[e.focus]} | ${status} | ${e.effect} |`,
+      `| [${String(e.id + 1).padStart(2, '0')} ${e.title}](https://inference-lab.ucm.lei6393.com/#run?case=3&step=${e.id}) | ${e.actor} · ${focusNames[e.focus]} | ${status} | ${e.effect} |`,
     )
   }
   output.push(
@@ -109,7 +109,7 @@ try {
     if (stop.query !== undefined) route.set('query', String(stop.query))
     if (fraction > 0) route.set('progress', String(fraction))
     output.push(
-      `| [${at.toFixed(3)} ms](https://ucm-system.github.io/inference-lab/#run?${route}) | ${stop.title} | ${stop.detail} |`,
+      `| [${at.toFixed(3)} ms](https://inference-lab.ucm.lei6393.com/#run?${route}) | ${stop.title} | ${stop.detail} |`,
     )
   }
   for (const [i, name] of phases.entries()) {
@@ -138,7 +138,7 @@ try {
         for (const key of keys[study.id]) refs.push(sources[key])
       }
       output.push(
-        '### [' + study.name + '](https://ucm-system.github.io/inference-lab/#' + study.id + ')',
+        '### [' + study.name + '](https://inference-lab.ucm.lei6393.com/#' + study.id + ')',
         '',
         study.category + ' · ' + study.section + '　/　' + focusNames[study.focus],
         '',
