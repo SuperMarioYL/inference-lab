@@ -1,0 +1,909 @@
+{
+  "sections": [
+    {
+      "title": "模型状态",
+      "desc": "从模型定义还原真正需要保留的张量。"
+    },
+    {
+      "title": "分组与内存规划",
+      "desc": "分别回答哪些层共用块表、怎样布置字节、哪些状态需要一起恢复。"
+    },
+    {
+      "title": "张量布局与设备寻址",
+      "desc": "从页表中的物理 ID 走到一个确定的标量地址。"
+    },
+    {
+      "title": "存储对象与二进制格式",
+      "desc": "从设备段序列还原一个可验证的文件区间。"
+    },
+    {
+      "title": "I/O 拆分、聚合与并发",
+      "desc": "把一次命中还原成哪些段经过哪些队列，读了多少数据。"
+    },
+    {
+      "title": "一致性、恢复与证据",
+      "desc": "让每个结构分析都能落到一次故障定位。"
+    }
+  ],
+  "sources": {
+    "spec": [
+      "vllm/v1/kv_cache_interface.py",
+      559,
+      "AttentionSpec"
+    ],
+    "tensor": [
+      "vllm/v1/kv_cache_interface.py",
+      1510,
+      "KVCacheTensor"
+    ],
+    "stride": [
+      "vllm/v1/kv_cache_interface.py",
+      383,
+      "compute_layout_strides"
+    ],
+    "tp": [
+      "vllm/model_executor/layers/linear.py",
+      1114,
+      "QKVParallelLinear.__init__"
+    ],
+    "plan": [
+      "vllm/v1/core/kv_cache_planning.py",
+      1157,
+      "get_kv_cache_groups"
+    ],
+    "equal": [
+      "vllm/v1/core/kv_cache_planning.py",
+      392,
+      "unify_kv_cache_spec_page_size"
+    ],
+    "bucket": [
+      "vllm/v1/core/kv_cache_planning.py",
+      529,
+      "_get_kv_cache_groups_uniform_page_size"
+    ],
+    "alloc": [
+      "vllm/v1/core/kv_cache_planning.py",
+      722,
+      "get_kv_cache_config_from_groups"
+    ],
+    "peak": [
+      "vllm/v1/core/kv_cache_planning.py",
+      620,
+      "_get_kv_cache_bytes_per_block"
+    ],
+    "align": [
+      "ucm/integration/vllm/ucm_connector.py",
+      226,
+      "_get_store_io_sizes"
+    ],
+    "view": [
+      "ucm/integration/vllm/ucm_connector.py",
+      512,
+      "KVCacheLayout._tensor_infos"
+    ],
+    "layout": [
+      "ucm/integration/vllm/ucm_connector.py",
+      634,
+      "KVCacheLayout._build_layout"
+    ],
+    "addr": [
+      "ucm/integration/vllm/ucm_connector.py",
+      722,
+      "KVCacheLayout.extract_block_addrs"
+    ],
+    "dcp": [
+      "ucm/integration/vllm/ucm_connector.py",
+      609,
+      "KVCacheLayout._dcp_replicated_scale"
+    ],
+    "slot": [
+      "ucm/integration/vllm/ucm_connector.py",
+      769,
+      "SharedIndexerKVCacheLayout"
+    ],
+    "rank": [
+      "ucm/integration/vllm/ucm_connector.py",
+      1864,
+      "UCMDirectConnector._get_mla_dump_slice"
+    ],
+    "ns": [
+      "ucm/integration/vllm/ucm_connector.py",
+      154,
+      "build_kv_hash_meta"
+    ],
+    "conf": [
+      "ucm/integration/vllm/ucm_connector.py",
+      1920,
+      "UCMDirectConnector._create_store"
+    ],
+    "tokens": [
+      "ucm/integration/vllm/ucm_connector.py",
+      4357,
+      "UCMConnector.get_num_new_matched_tokens"
+    ],
+    "load": [
+      "ucm/integration/vllm/ucm_connector.py",
+      3129,
+      "UCMDirectConnector._poll_pending_load_tasks"
+    ],
+    "layer": [
+      "ucm/integration/vllm/ucm_connector.py",
+      3394,
+      "UCMLayerWiseConnector.wait_for_layer_load"
+    ],
+    "duration": [
+      "ucm/integration/vllm/ucm_connector.py",
+      3225,
+      "UCMLayerWiseConnector._record_layerwise_load_duration"
+    ],
+    "hash": [
+      "ucm/integration/vllm/request_hasher.py",
+      124,
+      "RequestHasher.make_request_block_hasher"
+    ],
+    "hla": [
+      "ucm/integration/vllm/hla_connector.py",
+      519,
+      "KVCacheGroupManager"
+    ],
+    "state": [
+      "ucm/integration/vllm/hla_connector.py",
+      755,
+      "KVCacheGroupManager.lookup_external_hit_tokens"
+    ],
+    "hla_addr": [
+      "ucm/integration/vllm/hla_connector.py",
+      1995,
+      "HybridLinearAttentionLayout.extract_layer_addrs"
+    ],
+    "hma": [
+      "ucm/integration/vllm/hma_connector.py",
+      288,
+      "KVCacheGroupLayout"
+    ],
+    "fawa": [
+      "ucm/integration/vllm/hma_connector.py",
+      1955,
+      "UCMFAWAConnector._lookup_external_hit_blocks"
+    ],
+    "tail": [
+      "ucm/integration/vllm/hma_connector.py",
+      2514,
+      "UCMFAWAConnector._extract_fa_ptr"
+    ],
+    "v41": [
+      "ucm/integration/vllm/hma_connector.py",
+      1534,
+      "UCMFAWAConnector._derive_v41_file_sizes"
+    ],
+    "stream": [
+      "ucm/shared/trans/stream.h",
+      64,
+      "HostToDeviceAsync"
+    ],
+    "sdma": [
+      "ucm/shared/trans/ascend/sdma_direct/ascend_sdma_direct_stream.cc",
+      103,
+      "AscendSdmaDirectStream::DeviceToHostAsync"
+    ],
+    "config": [
+      "ucm/store/pipeline/connector.py",
+      232,
+      "_cache_posix_pipeline_builder"
+    ],
+    "compression": [
+      "ucm/store/compress/cc/compress_lib/tunstall_bf16.cc",
+      158,
+      "TunstallCompressBF16"
+    ],
+    "submit": [
+      "ucm/store/cache/v2/load_queue.h",
+      202,
+      "DispatchShards"
+    ],
+    "host": [
+      "ucm/store/cache/v2/load_queue.h",
+      256,
+      "SubmitBackendLoad"
+    ],
+    "wait": [
+      "ucm/store/cache/v2/load_queue.h",
+      472,
+      "WaitShardReady"
+    ],
+    "dump": [
+      "ucm/store/cache/v2/dump_queue.h",
+      223,
+      "GatherShards"
+    ],
+    "path": [
+      "ucm/store/posix/cc/space_layout.cc",
+      48,
+      "DataFileName"
+    ],
+    "file": [
+      "ucm/store/posix/cc/space_layout.cc",
+      101,
+      "SpaceLayout::ActivatedFilePath"
+    ],
+    "tracker": [
+      "ucm/store/posix/cc/block_tracker.h",
+      75,
+      "MarkDone"
+    ],
+    "commit": [
+      "ucm/store/posix/cc/block_operator.h",
+      201,
+      "Commit"
+    ],
+    "task": [
+      "ucm/store/posix/cc/trans_manager.cc",
+      60,
+      "TransManager::Submit"
+    ],
+    "aio": [
+      "ucm/store/posix/cc/io_engine_aio.h",
+      189,
+      "OnOpenCallback"
+    ],
+    "short": [
+      "ucm/store/posix/cc/io_engine_aio.h",
+      130,
+      "OnIoCallback"
+    ],
+    "sync": [
+      "ucm/store/posix/cc/trans_queue.cc",
+      223,
+      "TransQueue::S2H"
+    ],
+    "sys": [
+      "ucm/store/posix/cc/aio_impl.cc",
+      406,
+      "AioImpl::SubmitIo"
+    ],
+    "man": [
+      "ucm/store/posix/cc/trans_manager.cc",
+      110,
+      "TransManager::TryNextBackend"
+    ],
+    "models": [
+      "docs/docs-site/docs/assets/model-configs.js",
+      52,
+      "getEmbeddedModelConfigs"
+    ],
+    "hybrid": [
+      "docs/docs-site/docs/assets/calculator.js",
+      963,
+      "deriveLinearHybridParams"
+    ],
+    "v4example": [
+      "test/suites/Unit/test_ucm_v41_compat.py",
+      442,
+      "UCMV41CompatibilityTest.test_ascend_v41_page_metadata_survives_scheduler_spec_flattening"
+    ],
+    "replay": [
+      "test/suites/Unit/test_ucm_v41_compat.py",
+      535,
+      "UCMV41CompatibilityTest.test_ascend_v41_bounded_replay_persists_fa_pages_only"
+    ],
+    "indexer": [
+      "test/suites/Unit/test_kv_cache_layout.py",
+      883,
+      "KVCacheLayoutTest.test_ascend_separate_indexer_uses_semantic_order"
+    ],
+    "segment": [
+      "ucm/integration/vllm/hma_connector.py",
+      626,
+      "KVCacheGroupLayout.extract_addrs_with_offsets"
+    ],
+    "direct": [
+      "ucm/integration/vllm/ucm_connector.py",
+      2494,
+      "UCMDirectConnector.update_state_after_alloc"
+    ],
+    "dispatch": [
+      "ucm/integration/vllm/ucm_connector.py",
+      2550,
+      "UCMDirectConnector._generate_dispatch_meta"
+    ],
+    "reserve": [
+      "ucm/integration/vllm/ucm_connector.py",
+      1795,
+      "UCMDirectConnector._get_full_hit_recompute_tokens"
+    ],
+    "credit": [
+      "ucm/integration/vllm/ucm_connector.py",
+      2431,
+      "UCMDirectConnector.get_num_new_matched_tokens"
+    ],
+    "limit": [
+      "vllm/v1/request.py",
+      352,
+      "Request.get_max_cache_hit_length"
+    ],
+    "full": [
+      "vllm/v1/core/single_type_kv_cache_manager.py",
+      797,
+      "FullAttentionManager.find_longest_cache_hit"
+    ],
+    "schedule": [
+      "vllm/v1/core/sched/scheduler.py",
+      1576,
+      "Scheduler.schedule"
+    ],
+    "invalid": [
+      "vllm/v1/core/sched/scheduler.py",
+      3783,
+      "Scheduler._update_requests_with_invalid_blocks"
+    ],
+    "failure": [
+      "vllm/v1/core/sched/scheduler.py",
+      2624,
+      "Scheduler.update_from_output"
+    ],
+    "resume": [
+      "vllm/v1/core/sched/scheduler.py",
+      3625,
+      "Scheduler._update_waiting_for_remote_kv"
+    ],
+    "backend": [
+      "ucm/store/posix/cc/backend_manager.cc",
+      371,
+      "BackendManager::ShouldRetry"
+    ],
+    "sizeCheck": [
+      "ucm/store/posix/cc/posix_store.cc",
+      200,
+      "CheckConfig"
+    ],
+    "chunks": [
+      "ucm/store/pipeline/connector.py",
+      251,
+      "_build_cache_compress_posix_pipeline"
+    ],
+    "compressRead": [
+      "ucm/store/compress/cc/compress_lib/tunstall_bf16.cc",
+      632,
+      "TunstallDecompressBF16Inplace"
+    ],
+    "stats": [
+      "ucm/integration/vllm/ucm_connector.py",
+      3437,
+      "UCMLayerWiseConnector.wait_for_layer_load"
+    ],
+    "types": [
+      "ucm/store/detail/type/types.h",
+      35,
+      "BlockId"
+    ],
+    "snapshot": [
+      "ucm/integration/vllm/metrics.py",
+      59,
+      "UCMConnectorStats.from_ucm_snapshot"
+    ],
+    "cachevolume": [
+      "ucm/store/cache/v2/trans_manager.h",
+      68,
+      "Dispatch"
+    ],
+    "posixvolume": [
+      "ucm/store/posix/cc/io_engine_aio.h",
+      272,
+      "Dispatch"
+    ],
+    "outcomes": [
+      "ucm/store/cache/v2/load_queue.h",
+      560,
+      "RecordShardResults"
+    ],
+    "prefixcount": [
+      "ucm/integration/vllm/ucm_connector.py",
+      4379,
+      "UCMConnector._record_prefix_cache_token_metrics"
+    ],
+    "v4pack": [
+      "ucm/integration/vllm/hma_connector.py",
+      803,
+      "_group_physical_layout_by_layer"
+    ],
+    "v4cpu": [
+      "test/suites/Unit/test_ucm_v41_compat.py",
+      851,
+      "UCMV41CompatibilityTest.test_packed_v41_page_roundtrip_preserves_values_and_scales"
+    ],
+    "v4round": [
+      "test/suites/Unit/test_ucm_v41_compat.py",
+      460,
+      "UCMV41CompatibilityTest.test_ascend_v41_rounds_window_snapshots_to_complete_pages"
+    ],
+    "hlaSize": [
+      "ucm/integration/vllm/hla_connector.py",
+      4599,
+      "UCMHLALiteConnector._compute_hla_block_data_size"
+    ],
+    "glm": [
+      "ucm/integration/vllm/hla_connector.py",
+      4693,
+      "UCMHLALiteConnector._compute_hla_block_data_size"
+    ],
+    "glmConfig": [
+      "docs/docs-site/docs/assets/model-configs.js",
+      325,
+      "getEmbeddedModelConfigs"
+    ],
+    "rankKey": [
+      "ucm/integration/vllm/ucm_connector.py",
+      1889,
+      "UCMDirectConnector._rank_store_block_ids"
+    ],
+    "init": [
+      "vllm/v1/engine/core.py",
+      273,
+      "EngineCore._initialize_kv_caches"
+    ],
+    "enqueue": [
+      "vllm/v1/engine/core.py",
+      564,
+      "EngineCore.add_request"
+    ],
+    "step": [
+      "vllm/v1/engine/core.py",
+      713,
+      "EngineCore.step"
+    ],
+    "submitInput": [
+      "vllm/v1/engine/async_llm.py",
+      411,
+      "AsyncLLM.add_request"
+    ],
+    "output": [
+      "vllm/v1/engine/output_processor.py",
+      731,
+      "OutputProcessor.process_outputs"
+    ],
+    "queue": [
+      "vllm/v1/core/sched/scheduler.py",
+      716,
+      "Scheduler.schedule"
+    ],
+    "preempt": [
+      "vllm/v1/core/sched/scheduler.py",
+      1853,
+      "Scheduler._preempt_request"
+    ],
+    "free": [
+      "vllm/v1/core/sched/scheduler.py",
+      3224,
+      "Scheduler._free_request_blocks"
+    ],
+    "apc": [
+      "vllm/v1/core/kv_cache_manager.py",
+      288,
+      "KVCacheManager.get_computed_blocks"
+    ],
+    "allocate": [
+      "vllm/v1/core/kv_cache_manager.py",
+      401,
+      "KVCacheManager.allocate_slots"
+    ],
+    "release": [
+      "vllm/v1/core/kv_cache_manager.py",
+      650,
+      "KVCacheManager.free"
+    ],
+    "runModel": [
+      "vllm/v1/worker/gpu/model_runner.py",
+      1826,
+      "GPUModelRunner.execute_model"
+    ],
+    "sample": [
+      "vllm/v1/worker/gpu/model_runner.py",
+      2216,
+      "GPUModelRunner.sample_tokens"
+    ],
+    "start": [
+      "ucm/integration/vllm/ucm_connector.py",
+      2692,
+      "UCMDirectConnector.start_load_kv"
+    ],
+    "save": [
+      "ucm/integration/vllm/ucm_connector.py",
+      2949,
+      "UCMDirectConnector.wait_for_save"
+    ],
+    "finish": [
+      "ucm/integration/vllm/ucm_connector.py",
+      3076,
+      "UCMDirectConnector.request_finished"
+    ],
+    "firstLayer": [
+      "ucm/integration/vllm/ucm_connector.py",
+      3356,
+      "UCMLayerWiseConnector.start_load_kv"
+    ],
+    "sharedHandoff": [
+      "ucm/pd/toy_proxy_server.py",
+      235,
+      "_handle_completions"
+    ],
+    "workerFeedback": ["ucm/integration/vllm/ucm_connector.py", 3052, "UCMDirectConnector.update_connector_output"],
+    "pendingSave": ["ucm/integration/vllm/ucm_connector.py", 3155, "UCMDirectConnector.get_finished"],
+    "mergeReceipts": ["vllm/v1/core/sched/scheduler.py", 3706, "Scheduler._update_from_kv_xfer_finished"],
+    "buildMeta": ["ucm/integration/vllm/ucm_connector.py", 2581, "UCMDirectConnector.build_connector_meta"],
+    "touchBlock": ["vllm/v1/core/block_pool.py", 774, "BlockPool.touch"],
+    "freeBlock": ["vllm/v1/core/block_pool.py", 798, "BlockPool.free_blocks"],
+    "peerHandoff": [
+      "vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_connector.py",
+      950,
+      "MooncakeConnector.start_load_kv"
+    ]
+  },
+  "entries": [
+    {
+      "id": 1,
+      "chapter": 0,
+      "name": "GQA 的 KV 容量为什么不随 TP 一直下降？",
+      "experiment": "把 8 个 KV 头分给 4、8、16 个 rank。TP 翻倍之后，哪一次只增加了跨卡副本？",
+      "check": "默认 GQA 在 128K 序列下，TP 8 与 TP 16 每卡都是 2 GiB。后者的合计驻留从 16 GiB 升到 32 GiB。检查每个全局头落在哪些 rank。",
+      "refs": [
+        "tp",
+        "spec",
+        "models"
+      ]
+    },
+    {
+      "id": 2,
+      "chapter": 0,
+      "name": "MLA 的 latent、RoPE 分量和普通 K/V 有何区别？",
+      "experiment": "固定块长和 TP，比较 GQA 的 K、V 与 MLA 的压缩状态、旋转位置分量。分量的含义决定了字节公式。",
+      "check": "B = 128、TP = 1 时，单层 GQA 占 512 KiB。MLA 占 144 KiB，因为 512 和 64 两个维度各保存一次。若把 latent 再乘 2，哪一列会重复？",
+      "refs": [
+        "spec",
+        "rank",
+        "models"
+      ]
+    },
+    {
+      "id": 3,
+      "chapter": 0,
+      "name": "稀疏 Indexer 的索引和 scale 占多少？",
+      "experiment": "在共享索引的层上移除 Indexer，观察地址列、真实拷贝量与分片跨度是否一起变小。",
+      "check": "先关闭 scale 并设 DCP 为 1。移除 Indexer 使真实拷贝少 32 KiB，固定槽位的宽度保留。再改变 DCP，检查只有标为复制的列增加。",
+      "refs": [
+        "slot",
+        "dcp"
+      ]
+    },
+    {
+      "id": 4,
+      "chapter": 0,
+      "name": "DeepSeek V4 系列的窗口、压缩和状态如何共存？",
+      "experiment": "把窗口从 128 扩到 129，观察 FA 与 WA 的字节数。再取半个 packed 页，追踪 value 和 scale 分别从哪里开始。",
+      "check": "整页示例按 128 个位置向上取整，环形临时状态不写入文件。部分传输另用 64 个位置的测试页。两种描述符的地址规则不能互换。",
+      "refs": [
+        "v41",
+        "tail",
+        "v4pack",
+        "v4cpu",
+        "v4round"
+      ]
+    },
+    {
+      "id": 5,
+      "chapter": 0,
+      "name": "GLM 与 Qwen 的混合状态如何占用 HBM？",
+      "experiment": "把序列长度翻倍，保持检查点数不变。全注意力层要保存更长的历史，线性层需要新增多少状态？",
+      "check": "按此配置，TP 1、FP32 递推状态的每层快照为 60 KiB 加 3 MiB。历史长度和快照份数是两个独立变量。状态缺失时的恢复边界见专题 10。",
+      "refs": [
+        "hla",
+        "state",
+        "glm",
+        "glmConfig"
+      ]
+    },
+    {
+      "id": 6,
+      "chapter": 1,
+      "name": "两类注意力为什么可能产生三个 KV Cache Group？",
+      "experiment": "2 层全注意力加 3 层滑窗，为什么 W0 和 W2 会去同一张块表？把全注意力层增加到 3，再看一次。",
+      "check": "统一页尺寸分支先按可合并规格分桶。恰好达到 1.5 倍时，组宽取小桶层数。3 个 W 层拆为两个组后，每隔两层取一次。",
+      "refs": [
+        "bucket",
+        "plan"
+      ]
+    },
+    {
+      "id": 7,
+      "chapter": 1,
+      "name": "页大小不相等，何时改 block size，何时补齐？",
+      "experiment": "把较小的页从 64 KiB 改成 96 KiB，另一页固定 128 KiB。增加每块位置数与增加页尾字节有何区别？",
+      "check": "同为 128 KiB，扩大块长增加了可以缓存的位置，补齐保留原来的位置数。状态页与 MLA 有各自约束，此处仅分析统一页尺寸分支。",
+      "refs": [
+        "equal",
+        "plan"
+      ]
+    },
+    {
+      "id": 8,
+      "chapter": 1,
+      "name": "为什么后备存储的每块宽度可能取最大组而非所有组求和？",
+      "experiment": "让不同块表组轮流占用同一个物理页。比较分配器预留的块宽和一个请求同时需要的物理块数。",
+      "check": "默认 G0 和 G1 各有两层，G2 只有一层。P7 分给 G2 时，池内仍按两层留空间。块表组若在同一时刻使用不同内容，就必须使用不同物理块。",
+      "refs": [
+        "peak",
+        "alloc",
+        "tensor",
+        "hlaSize"
+      ]
+    },
+    {
+      "id": 9,
+      "chapter": 1,
+      "name": "Block-outer 与 Layer-outer 各自让什么连续？",
+      "experiment": "固定层号和物理页号，交换最外侧两维。沿地址递增前进一页，先碰到下一层还是下一个块？",
+      "check": "用描述符内的层号 l 和页号 p 计算相对地址 l × layer_stride + p × block_stride。若还有分配起点，最后再加起点偏移。",
+      "refs": [
+        "stride",
+        "alloc"
+      ]
+    },
+    {
+      "id": 10,
+      "chapter": 1,
+      "name": "UCM 怎样把多个组收敛到可恢复边界？",
+      "experiment": "默认删除 1024 处的状态 A 和 768 处的状态 B。全注意力历史仍在，HLA 与 FAWA 各能恢复到哪里？",
+      "check": "HLA 先检查 1024，再查 768，直到 512 才有交集。FAWA 的窗口可以恢复到 896。单独修改状态 B，不会改变本例的窗口结果。",
+      "refs": [
+        "state",
+        "fawa",
+        "hla_addr"
+      ]
+    },
+    {
+      "id": 11,
+      "chapter": 2,
+      "name": "同样的 shape 能对应多少种 stride？",
+      "experiment": "保持逻辑坐标不动，轮流选择分离分配、交错双视图和融合页。观察视图基址和第一维 stride。",
+      "check": "PyTorch 的 stride 按元素计，UCM 使用字节。允许视图跨页留间隙，但给连续页内的每个值都插入空洞会破坏单段拷贝的前提。",
+      "refs": [
+        "view",
+        "addr"
+      ]
+    },
+    {
+      "id": 12,
+      "chapter": 2,
+      "name": "为什么 bytes_per_block 不能代替 block_stride？",
+      "experiment": "载入交错反例。一页 V 只需复制 256 KiB。V 的下一页却要跳过 512 KiB，因为中间还放了一页 K。",
+      "check": "P7 的错误地址比正确地址少 7 × 256 KiB。P0 时这个错误不会暴露。跨度公式 (页数 − 1) × stride + payload 只描述地址覆盖范围。",
+      "refs": [
+        "view"
+      ]
+    },
+    {
+      "id": 13,
+      "chapter": 2,
+      "name": "NHD 与 HND 总字节相同，内容能否直接互读？",
+      "experiment": "固定一个 BF16 值，在 NHD、HND 下分别向前走一行。观察它是换到下一个头，还是移到下一个位置。",
+      "check": "默认 V[5,3,64] 在 NHD 页内偏移 11,136 B，按 HND 重排后为 99,712 B。直接用 HND 解释原始 NHD 字节，原位置会指向 V[43,0,64]。",
+      "refs": [
+        "view",
+        "stride"
+      ]
+    },
+    {
+      "id": 14,
+      "chapter": 2,
+      "name": "为什么 Direct 能摊平，通用 Layerwise 却要求规则矩阵？",
+      "experiment": "在某一层单独增加一个索引段。Direct 可以按实际地址数下发，普通逐层调用还需要每层有相同的列结构。",
+      "check": "默认单块的 Direct 地址阵列形状为 [1,64]，逐层为 [32,1,2]。一层额外增加一列时，先确认使用的布局是否专门处理缺失列。",
+      "refs": [
+        "layout",
+        "slot",
+        "stream"
+      ]
+    },
+    {
+      "id": 15,
+      "chapter": 2,
+      "name": "DCP、PP 和 TP 如何改变层号、地址及所有者？",
+      "experiment": "把全局层号换成 PP 段内行号，再检查 DCP 复制行和 MLA 保存者。每一步需要的下标属于不同的范围。",
+      "check": "若 TP 为 4、首个绝对块号为 3，写入者依次为 R3、R0、R1、R2。分批保存时仍从绝对块号起算，不能每次都让 R0 先写。",
+      "refs": [
+        "dcp",
+        "rank",
+        "layer"
+      ]
+    },
+    {
+      "id": 16,
+      "chapter": 3,
+      "name": "内容相同为什么文件名不同？",
+      "experiment": "只改第 6 个或第 17 个输入 ID，比较父键、四个完整块的 BlockId 和归档路径。再看更换模式或 rank 会影响哪一级。",
+      "check": "本例输入 ID 为 1 到 18，编辑时给一个 ID 加 100。完整块的内容和父键共同参与哈希，末尾两个 ID 还不能形成新键。16 字节摘要对应 32 个十六进制字符。",
+      "refs": [
+        "ns",
+        "hash",
+        "path",
+        "types",
+        "file",
+        "rankKey"
+      ]
+    },
+    {
+      "id": 17,
+      "chapter": 3,
+      "name": "裸 KV 文件是否自带 shape、dtype 和层名？",
+      "experiment": "取出对象中的两个字节，反查它们对应的层、分量和坐标。改成另一种页内次序，检查仅凭文件大小能发现哪些错误。",
+      "check": "先导出默认样本和清单，再读回样本。按 HND 读同一文件会得到另一个值。导入原清单可找回原值。以 R17 默认 V[5,3,64] 为例，TP 2 的 NHD 文件偏移为 0x00421780，单卡为 0x00842b80。检查一个坐标只能验证该位置。",
+      "refs": [
+        "stream",
+        "config",
+        "aio",
+        "sync",
+        "sizeCheck"
+      ]
+    },
+    {
+      "id": 18,
+      "chapter": 3,
+      "name": "逐分片对齐为什么比整块对齐多 64 KiB？",
+      "experiment": "每层载荷 18 KiB，为什么 32 层按层读写后，文件跨度从 576 KiB 变成了 640 KiB？",
+      "check": "每层已多出 2 KiB。将单层载荷改为 20 KiB，差额归零。物理分片的地址跨度包含补齐区，设备有效载荷不含补齐区。",
+      "refs": [
+        "align",
+        "conf"
+      ]
+    },
+    {
+      "id": 19,
+      "chapter": 3,
+      "name": "空槽没有地址，为什么还要推进字节偏移？",
+      "experiment": "让共享索引层的地址变为 nullptr，观察主机游标怎样越过这段无须复制的空间。",
+      "check": "Indexer 地址缺失时不能取值。只要描述符仍保留槽宽，后续段就必须从该宽度之后开始，读取程序也不能假设缺失槽里全是零。",
+      "refs": [
+        "slot",
+        "stream"
+      ]
+    },
+    {
+      "id": 20,
+      "chapter": 3,
+      "name": "量化、模型压缩、存储编码各自改变哪层字节？",
+      "experiment": "同样从 512 KiB 变为 256 KiB，窄指数和宽指数样本用了哪种编码？逐项比较编解码前后的 BF16 位模式。",
+      "check": "模型 latent 改变需要保留的状态，设备量化改变 HBM 占用，Store 编码作用于传输中的分片。这里运行的是第三种对照，不把编码体积直接视作设备容量。",
+      "refs": [
+        "spec",
+        "config",
+        "compression"
+      ]
+    },
+    {
+      "id": 21,
+      "chapter": 4,
+      "name": "一次 load 到底对应多少次 I/O？",
+      "experiment": "同一个 16 MiB 对象，为什么既能看到 64 个设备地址，又能只发出一次后端读取？切换为逐层模式后重新计数。",
+      "check": "在默认冷读路径上，Direct 一次读 16 MiB。逐层将同一个文件拆成 32 次 512 KiB 的读取。改为融合视图，设备地址数减半，分片数可以不变。",
+      "refs": [
+        "addr",
+        "host",
+        "task",
+        "aio"
+      ]
+    },
+    {
+      "id": 22,
+      "chapter": 4,
+      "name": "Gather / Scatter 在哪一层把离散地址拼成连续缓冲？",
+      "experiment": "从文件偏移回看复制方向。保存把多个设备段拼进主机缓冲，加载按同一组长度将连续的字节拆回各段。",
+      "check": "默认 V 分量是 Direct 的第 33 号段，从 0 开始计。切成逐层传输后，段号变成 1，分片号变成 16。无补齐时目标文件位置仍相同。",
+      "refs": [
+        "dump",
+        "stream",
+        "sdma"
+      ]
+    },
+    {
+      "id": 23,
+      "chapter": 4,
+      "name": "为什么两个请求都等缓存，后端却只需要一个读取者？",
+      "experiment": "两个请求读取同一分片。第二个请求在填充完成前到达，究竟是再读一次文件，还是等已有的填充者？",
+      "check": "比较共享冷槽和独立缓冲域。二者都需要两次设备交付。只有在同一个槽复用在途数据时，后端才可以少一次提交。",
+      "refs": [
+        "submit",
+        "host",
+        "wait"
+      ]
+    },
+    {
+      "id": 24,
+      "chapter": 4,
+      "name": "AIO 与 psync 的提交及完成粒度有什么不同？",
+      "experiment": "首个冷分片遭遇 EAGAIN、短读或文件不存在时，哪些调用接受了 I/O，哪些消耗了带宽，哪些真正交付了完整数据？",
+      "check": "EAGAIN 示例增加一次提交尝试。短读能返回部分字节，文件不存在则在打开阶段终止。这里统计以单分片为单位的接口调用，设备 IOPS 需要独立观测。",
+      "refs": [
+        "aio",
+        "sys",
+        "sync",
+        "short",
+        "sys"
+      ]
+    },
+    {
+      "id": 25,
+      "chapter": 4,
+      "name": "读带宽相同，I/O 粒度怎样改变尾延迟？",
+      "experiment": "固定带宽和平均服务时长，比较 16 MiB 整块和 512 KiB 逐层分片。队列深度调到 128 就能跑满吗？",
+      "check": "按带宽时延积计算所需并发，再用当前批次实际能发出的请求数约束。平均服务时长是可修改的输入值，未采集线上设备数据。",
+      "refs": [
+        "wait",
+        "duration",
+        "layer"
+      ]
+    },
+    {
+      "id": 26,
+      "chapter": 5,
+      "name": "落盘了 31 / 32 个 shard，为什么还查不到？",
+      "experiment": "让编号最大的分片最先返回，再用另一个 inode 补交 S0。块标识相同，为什么新版本仍然不能发布？",
+      "check": "先补齐同一代，再在提交前替换临时文件。观察分片齐备、归档可见的区别。这里假定其余文件操作成功，不证明断电后数据持久。",
+      "refs": [
+        "tracker",
+        "commit",
+        "file"
+      ]
+    },
+    {
+      "id": 27,
+      "chapter": 5,
+      "name": "一个 shard 失败，重算范围为什么可能远大于它？",
+      "experiment": "一次 Direct 任务涉及 512 个目标页。完成集合里已经有这个请求，为什么下轮调度仍可能多算 65,536 个位置？",
+      "check": "对照等待、成功和异常三份回执。异常路径根据首个无效块截断。失败策略还可以选择结束请求。下方单页反例只用于分析失效范围。",
+      "refs": [
+        "short",
+        "load",
+        "layer"
+      ]
+    },
+    {
+      "id": 28,
+      "chapter": 5,
+      "name": "一个模型换布局后，哪些旧数据还能复用？",
+      "experiment": "一次只改变页号、TP、张量视图、页内次序或传输方式，比较写入端和读取端的字节解释是否一致。",
+      "check": "变化的字段会标色。设备地址不同仍可能得到相同的存储序列，文件等长也可能对应不同坐标。使用方需要同时检查布局、模型语义和缓存命名空间。",
+      "refs": [
+        "ns",
+        "hash",
+        "view"
+      ]
+    },
+    {
+      "id": 29,
+      "chapter": 5,
+      "name": "多个后端的成功次数是否等于唯一块数？",
+      "experiment": "对首个冷分片注入异常，再允许切换后端。比较逻辑块数、后端尝试数、数据调用数与实际返回量。",
+      "check": "单个 Direct 冷块在短读一半后换后端成功，实际返回字节可达有效交付的 1.5 倍。文件不存在的分支不进行同类重试。",
+      "refs": [
+        "task",
+        "man",
+        "backend"
+      ]
+    },
+    {
+      "id": 30,
+      "chapter": 5,
+      "name": "怎样证明一次外部命中确实减少了计算？",
+      "experiment": "把同一段前缀分别放在 HBM、主机和后端，或让它全部未命中。再注入加载失败，检查命中、交付、实际重算能否互相推导。",
+      "check": "先对照单请求的有效前缀，再核对下方快照中的分片和字节。证明首 token 提速还需要同负载下的端到端时间和队列等待，单独的命中数不足以支持结论。",
+      "refs": [
+        "prefixcount",
+        "snapshot",
+        "submit",
+        "outcomes",
+        "cachevolume",
+        "posixvolume",
+        "load"
+      ]
+    }
+  ]
+}

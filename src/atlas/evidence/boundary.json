@@ -1,0 +1,1625 @@
+{
+  "cases": [
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131056,
+      "credit": 131056,
+      "blocks": 8191,
+      "async_load": true
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131056,
+      "credit": 131056,
+      "blocks": 8191,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65520,
+      "credit": 65520,
+      "blocks": 4095,
+      "async_load": true
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65520,
+      "credit": 65520,
+      "blocks": 4095,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131056,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131056,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 16,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131056,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131008,
+      "credit": 131008,
+      "blocks": 2047,
+      "async_load": true
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131008,
+      "credit": 131008,
+      "blocks": 2047,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65472,
+      "credit": 65472,
+      "blocks": 1023,
+      "async_load": true
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65472,
+      "credit": 65472,
+      "blocks": 1023,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131008,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131008,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 64,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131008,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 130944,
+      "credit": 130944,
+      "blocks": 1023,
+      "async_load": true
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 130944,
+      "credit": 130944,
+      "blocks": 1023,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65408,
+      "credit": 65408,
+      "blocks": 511,
+      "async_load": true
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65408,
+      "credit": 65408,
+      "blocks": 511,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 130944,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 130944,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131071,
+      "size": 128,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 130944,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131071,
+      "blocks": 8192,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131070,
+      "blocks": 8192,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65535,
+      "blocks": 4096,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65534,
+      "blocks": 4096,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131056,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131056,
+      "raw": 16,
+      "credit": 15,
+      "blocks": 1,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 16,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131056,
+      "raw": 16,
+      "credit": 14,
+      "blocks": 1,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131071,
+      "blocks": 2048,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131070,
+      "blocks": 2048,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65535,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65534,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131008,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131008,
+      "raw": 64,
+      "credit": 63,
+      "blocks": 1,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 64,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131008,
+      "raw": 64,
+      "credit": 62,
+      "blocks": 1,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131071,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131070,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65535,
+      "blocks": 512,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65534,
+      "blocks": 512,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 130944,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 130944,
+      "raw": 128,
+      "credit": 127,
+      "blocks": 1,
+      "async_load": true
+    },
+    {
+      "n": 131072,
+      "size": 128,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 130944,
+      "raw": 128,
+      "credit": 126,
+      "blocks": 1,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 8192,
+      "async_load": true
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131071,
+      "blocks": 8192,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 4096,
+      "async_load": true
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65535,
+      "blocks": 4096,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 16,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 2048,
+      "async_load": true
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131071,
+      "blocks": 2048,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65535,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 64,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131071,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 512,
+      "async_load": true
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65535,
+      "blocks": 512,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131073,
+      "size": 128,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 8192,
+      "async_load": true
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 8192,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 4096,
+      "async_load": true
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 4096,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 16,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 2048,
+      "async_load": true
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 2048,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 64,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 512,
+      "async_load": true
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 512,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 131074,
+      "size": 128,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 8192,
+      "async_load": true
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 8192,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 4096,
+      "async_load": true
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 4096,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 16,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 2048,
+      "async_load": true
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 2048,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 64,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 0,
+      "mode": "apc",
+      "local": 0,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 0,
+      "mode": "direct",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 1024,
+      "async_load": true
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 0,
+      "mode": "layer",
+      "local": 0,
+      "raw": 131072,
+      "credit": 131072,
+      "blocks": 1024,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 65536,
+      "mode": "apc",
+      "local": 65536,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 65536,
+      "mode": "direct",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 512,
+      "async_load": true
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 65536,
+      "mode": "layer",
+      "local": 65536,
+      "raw": 65536,
+      "credit": 65536,
+      "blocks": 512,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 131072,
+      "mode": "apc",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 131072,
+      "mode": "direct",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    {
+      "n": 133120,
+      "size": 128,
+      "resident": 131072,
+      "mode": "layer",
+      "local": 131072,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    }
+  ],
+  "events": {
+    "pending": {
+      "finished": false,
+      "invalid": 0,
+      "success_bytes": 0,
+      "cursor": 131072,
+      "undo": 0
+    },
+    "ok": {
+      "finished": true,
+      "invalid": 0,
+      "success_bytes": 8589934592,
+      "cursor": 131072,
+      "undo": 0
+    },
+    "error": {
+      "finished": true,
+      "invalid": 512,
+      "success_bytes": 0,
+      "cursor": 65536,
+      "undo": 65536
+    }
+  },
+  "r17": {
+    "apc": {
+      "n": 514,
+      "size": 128,
+      "resident": 128,
+      "mode": "apc",
+      "local": 128,
+      "raw": 0,
+      "credit": 0,
+      "blocks": 0,
+      "async_load": false
+    },
+    "direct": {
+      "n": 514,
+      "size": 128,
+      "resident": 128,
+      "mode": "direct",
+      "local": 128,
+      "raw": 256,
+      "credit": 256,
+      "blocks": 2,
+      "async_load": true
+    },
+    "layer": {
+      "n": 514,
+      "size": 128,
+      "resident": 128,
+      "mode": "layer",
+      "local": 128,
+      "raw": 256,
+      "credit": 256,
+      "blocks": 2,
+      "async_load": false
+    }
+  },
+  "r17_events": {
+    "pending": {
+      "finished": false,
+      "invalid": 0,
+      "success_bytes": 0,
+      "cursor": 384,
+      "undo": 0
+    },
+    "ok": {
+      "finished": true,
+      "invalid": 0,
+      "success_bytes": 16777216,
+      "cursor": 384,
+      "undo": 0
+    },
+    "error": {
+      "finished": true,
+      "invalid": 2,
+      "success_bytes": 0,
+      "cursor": 128,
+      "undo": 256
+    }
+  },
+  "r17_lifecycle": {
+    "success": {
+      "load": [
+        [
+          1,
+          2
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "finished": [
+        "R17"
+      ],
+      "invalid": [],
+      "dump": [
+        [
+          1,
+          [
+            3
+          ],
+          [
+            6
+          ]
+        ]
+      ],
+      "defer": true,
+      "finished_sending": [
+        "R17"
+      ]
+    },
+    "io_error": {
+      "load": [
+        [
+          1,
+          2
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "finished": [
+        "R17"
+      ],
+      "invalid": [
+        2,
+        7
+      ],
+      "dump": [],
+      "defer": false,
+      "finished_sending": []
+    }
+  }
+}

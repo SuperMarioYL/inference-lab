@@ -1,0 +1,397 @@
+{
+  "platform": "darwin 27.2.0",
+  "cpu": "Apple M1 Max",
+  "browser": "147.0.7727.15",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "samples": [
+    {
+      "id": "panorama",
+      "route": "lab?case=3",
+      "readyMs": 536,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1157,
+        920
+      ],
+      "frames": 372,
+      "elapsed": 3087,
+      "fps": 120.2,
+      "p95FrameMs": 10.1
+    },
+    {
+      "id": "fourSide",
+      "route": "lab?case=3",
+      "readyMs": 621,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1636,
+        732
+      ],
+      "frames": 372,
+      "elapsed": 3090,
+      "fps": 120.1,
+      "p95FrameMs": 9.8
+    },
+    {
+      "id": "fourExecution",
+      "route": "lab?case=3",
+      "readyMs": 550,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1636,
+        732
+      ],
+      "frames": 372,
+      "elapsed": 3093,
+      "fps": 120,
+      "p95FrameMs": 10
+    },
+    {
+      "id": "fourData",
+      "route": "lab?case=3",
+      "readyMs": 551,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1636,
+        732
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.8
+    },
+    {
+      "id": "fourModel",
+      "route": "lab?case=3",
+      "readyMs": 547,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1636,
+        732
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.8
+    },
+    {
+      "id": "fourEPD",
+      "route": "lab?case=10",
+      "readyMs": 698,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1636,
+        732
+      ],
+      "frames": 371,
+      "elapsed": 3084,
+      "fps": 120,
+      "p95FrameMs": 9.7
+    },
+    {
+      "id": "setup",
+      "route": "setup?case=3",
+      "readyMs": 417,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1357,
+        564
+      ],
+      "frames": 372,
+      "elapsed": 3093,
+      "fps": 119.9,
+      "p95FrameMs": 9.7
+    },
+    {
+      "id": "fleet",
+      "route": "setup?case=10",
+      "readyMs": 376,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1357,
+        564
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.8
+    },
+    {
+      "id": "chip",
+      "route": "run?case=3&step=4&view=chip",
+      "readyMs": 390,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        737
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.7
+    },
+    {
+      "id": "engine",
+      "route": "run?case=3&step=1",
+      "readyMs": 422,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        737
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.8
+    },
+    {
+      "id": "pool",
+      "route": "run?case=3&step=4",
+      "readyMs": 450,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        737
+      ],
+      "frames": 371,
+      "elapsed": 3083,
+      "fps": 120,
+      "p95FrameMs": 9.5
+    },
+    {
+      "id": "transfer",
+      "route": "run?case=3&step=6",
+      "readyMs": 425,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        737
+      ],
+      "frames": 372,
+      "elapsed": 3090,
+      "fps": 120,
+      "p95FrameMs": 9.6
+    },
+    {
+      "id": "layout",
+      "route": "kv-06",
+      "readyMs": 479,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        960,
+        780
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.7
+    },
+    {
+      "id": "tensor",
+      "route": "run?case=3&step=6&view=tensor",
+      "readyMs": 394,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        737
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.6
+    },
+    {
+      "id": "forward",
+      "route": "run?case=3&step=11",
+      "readyMs": 438,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        692
+      ],
+      "frames": 372,
+      "elapsed": 3093,
+      "fps": 119.9,
+      "p95FrameMs": 10
+    },
+    {
+      "id": "attention",
+      "route": "run?case=3&step=11&view=attention",
+      "readyMs": 412,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        737
+      ],
+      "frames": 372,
+      "elapsed": 3093,
+      "fps": 119.9,
+      "p95FrameMs": 9.5
+    },
+    {
+      "id": "logits",
+      "route": "run?case=3&step=21",
+      "readyMs": 423,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        737
+      ],
+      "frames": 371,
+      "elapsed": 3092,
+      "fps": 119.7,
+      "p95FrameMs": 10.1
+    },
+    {
+      "id": "decode",
+      "route": "run?case=3&step=24",
+      "readyMs": 431,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        692
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.6
+    },
+    {
+      "id": "bits",
+      "route": "kv-17",
+      "readyMs": 451,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        960,
+        737
+      ],
+      "frames": 372,
+      "elapsed": 3093,
+      "fps": 120,
+      "p95FrameMs": 9.6
+    },
+    {
+      "id": "scrub",
+      "route": "kv-13",
+      "readyMs": 455,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        960,
+        780
+      ],
+      "frames": 194,
+      "elapsed": 3083,
+      "fps": 62.6,
+      "p95FrameMs": 24.9
+    },
+    {
+      "id": "followPage",
+      "route": "run?case=3&step=19&follow=2.5",
+      "readyMs": 543,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        877
+      ],
+      "frames": 371,
+      "elapsed": 3083,
+      "fps": 120,
+      "p95FrameMs": 9.6
+    },
+    {
+      "id": "followLayers",
+      "route": "run?case=3&step=19&follow=5",
+      "readyMs": 516,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        877
+      ],
+      "frames": 372,
+      "elapsed": 3092,
+      "fps": 120,
+      "p95FrameMs": 9.6
+    },
+    {
+      "id": "followAttention",
+      "route": "run?case=3&step=19&follow=7",
+      "readyMs": 1155,
+      "idleDrawCalls": 0,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "canvas": [
+        1920,
+        877
+      ],
+      "frames": 372,
+      "elapsed": 3091,
+      "fps": 120,
+      "p95FrameMs": 9.6
+    }
+  ],
+  "macOS": "27.2",
+  "tour": {
+    "speed": 4,
+    "previewMs": 1100,
+    "steps": 37,
+    "frames": 5143,
+    "elapsed": 43758,
+    "fps": 117.5,
+    "p95FrameMs": 9.9,
+    "longestFrameMs": 41.7
+  },
+  "playback": {
+    "speed": 2,
+    "previewMs": 0,
+    "steps": 37,
+    "frames": 2404,
+    "elapsed": 20510,
+    "fps": 117.2,
+    "p95FrameMs": 10.1,
+    "longestFrameMs": 50.2
+  },
+  "withPreview": {
+    "speed": 2,
+    "previewMs": 1100,
+    "steps": 37,
+    "frames": 2389,
+    "elapsed": 20450,
+    "fps": 116.8,
+    "p95FrameMs": 10,
+    "longestFrameMs": 42.7
+  },
+  "follow": {
+    "speed": 2,
+    "previewMs": 0,
+    "steps": 9,
+    "frames": 1861,
+    "elapsed": 15808,
+    "fps": 117.7,
+    "p95FrameMs": 9.8,
+    "longestFrameMs": 41.7
+  }
+}

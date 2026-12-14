@@ -1,0 +1,817 @@
+{
+  "configs": {
+    "glm": {
+      "is_linear_hybrid": true,
+      "is_glm5next": true,
+      "is_mla": true,
+      "dtype": "bfloat16",
+      "mtp_supported": true,
+      "num_hidden_layers": 45,
+      "num_attention_heads": 64,
+      "kv_lora_rank": 512,
+      "qk_rope_head_dim": 0,
+      "num_full_attn_layers": 11,
+      "num_linear_layers": 34,
+      "linear_num_key_heads": 64,
+      "linear_num_value_heads": 64,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "mamba_ssm_dtype": "float32",
+      "index_head_dim": 128,
+      "index_kpool": 4
+    },
+    "qwen": {
+      "is_linear_hybrid": true,
+      "dtype": "bfloat16",
+      "mtp_supported": true,
+      "num_hidden_layers": 64,
+      "num_attention_heads": 24,
+      "num_key_value_heads": 4,
+      "head_dim": 256,
+      "full_attention_interval": 4,
+      "num_full_attn_layers": 16,
+      "num_linear_layers": 48,
+      "linear_num_key_heads": 16,
+      "linear_num_value_heads": 48,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "mamba_ssm_dtype": "float32"
+    }
+  },
+  "rows": [
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 0,
+      "state": "float32",
+      "size": 50600704
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 26788608
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 1,
+      "state": "float32",
+      "size": 55200768
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 29223936
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 3,
+      "state": "float32",
+      "size": 56824320
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 30847488
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 0,
+      "state": "float32",
+      "size": 25300352
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 13394304
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 1,
+      "state": "float32",
+      "size": 27600384
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 14611968
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 3,
+      "state": "float32",
+      "size": 29223936
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 16235520
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 0,
+      "state": "float32",
+      "size": 13394304
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 7441280
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 1,
+      "state": "float32",
+      "size": 14611968
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 8117760
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 3,
+      "state": "float32",
+      "size": 14611968
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 8117760
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 0,
+      "state": "float32",
+      "size": 7441280
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 4464768
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 1,
+      "state": "float32",
+      "size": 8117760
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 4870656
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 3,
+      "state": "float32",
+      "size": 8117760
+    },
+    {
+      "key": "glm",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 4870656
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 1,
+      "spec": 0,
+      "state": "float32",
+      "size": 56541184
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 1,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 29933568
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 1,
+      "spec": 1,
+      "state": "float32",
+      "size": 56819712
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 1,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 30081024
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 1,
+      "spec": 3,
+      "state": "float32",
+      "size": 58490880
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 1,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 31752192
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 2,
+      "spec": 0,
+      "state": "float32",
+      "size": 28270592
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 2,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 14966784
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 2,
+      "spec": 1,
+      "state": "float32",
+      "size": 28409856
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 2,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 15040512
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 2,
+      "spec": 3,
+      "state": "float32",
+      "size": 30081024
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 2,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 16711680
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 4,
+      "spec": 0,
+      "state": "float32",
+      "size": 14966784
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 4,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 8314880
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 4,
+      "spec": 1,
+      "state": "float32",
+      "size": 15040512
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 4,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 8355840
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 4,
+      "spec": 3,
+      "state": "float32",
+      "size": 15040512
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 4,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 8355840
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 8,
+      "spec": 0,
+      "state": "float32",
+      "size": 8314880
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 8,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 4988928
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 8,
+      "spec": 1,
+      "state": "float32",
+      "size": 8355840
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 8,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 5013504
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 8,
+      "spec": 3,
+      "state": "float32",
+      "size": 8355840
+    },
+    {
+      "key": "glm",
+      "device": "npu",
+      "tp": 8,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 5013504
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 0,
+      "state": "float32",
+      "size": 51380224
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 26214400
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 1,
+      "state": "float32",
+      "size": 55705600
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 28966912
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 3,
+      "state": "float32",
+      "size": 55705600
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 1,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 28966912
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 0,
+      "state": "float32",
+      "size": 25690112
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 13107200
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 1,
+      "state": "float32",
+      "size": 27852800
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 14483456
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 3,
+      "state": "float32",
+      "size": 27852800
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 2,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 14483456
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 0,
+      "state": "float32",
+      "size": 12845056
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 6553600
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 1,
+      "state": "float32",
+      "size": 13926400
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 7241728
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 3,
+      "state": "float32",
+      "size": 13926400
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 4,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 7241728
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 0,
+      "state": "float32",
+      "size": 6553600
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 3407872
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 1,
+      "state": "float32",
+      "size": 6963200
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 3620864
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 3,
+      "state": "float32",
+      "size": 6963200
+    },
+    {
+      "key": "qwen",
+      "device": "cuda",
+      "tp": 8,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 3620864
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 1,
+      "spec": 0,
+      "state": "float32",
+      "size": 51380224
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 1,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 26214400
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 1,
+      "spec": 1,
+      "state": "float32",
+      "size": 55705600
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 1,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 28966912
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 1,
+      "spec": 3,
+      "state": "float32",
+      "size": 55705600
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 1,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 28966912
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 2,
+      "spec": 0,
+      "state": "float32",
+      "size": 25690112
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 2,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 13107200
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 2,
+      "spec": 1,
+      "state": "float32",
+      "size": 27852800
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 2,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 14483456
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 2,
+      "spec": 3,
+      "state": "float32",
+      "size": 27852800
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 2,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 14483456
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 4,
+      "spec": 0,
+      "state": "float32",
+      "size": 12845056
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 4,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 6553600
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 4,
+      "spec": 1,
+      "state": "float32",
+      "size": 13926400
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 4,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 7241728
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 4,
+      "spec": 3,
+      "state": "float32",
+      "size": 13926400
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 4,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 7241728
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 8,
+      "spec": 0,
+      "state": "float32",
+      "size": 6553600
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 8,
+      "spec": 0,
+      "state": "bfloat16",
+      "size": 3407872
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 8,
+      "spec": 1,
+      "state": "float32",
+      "size": 6963200
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 8,
+      "spec": 1,
+      "state": "bfloat16",
+      "size": 3620864
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 8,
+      "spec": 3,
+      "state": "float32",
+      "size": 6963200
+    },
+    {
+      "key": "qwen",
+      "device": "npu",
+      "tp": 8,
+      "spec": 3,
+      "state": "bfloat16",
+      "size": 3620864
+    }
+  ],
+  "planned": [
+    6291456,
+    4194304
+  ]
+}

@@ -1,0 +1,471 @@
+{
+  "ucm": "463026843131695e189f953abd33fa657a0e5b0f",
+  "vllm": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+  "torch": "2.13.0",
+  "byteorder": "little",
+  "cases": [
+    {
+      "order": "NHD",
+      "kind": "kv-first",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        64
+      ],
+      "preads": 1,
+      "first_stride": 262144,
+      "segments": 64,
+      "segment_bytes": 262144,
+      "shard_bytes": 16777216,
+      "block_bytes": 16777216,
+      "offset": 8661888,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "NHD",
+      "kind": "kv-first",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        2
+      ],
+      "preads": 32,
+      "first_stride": 262144,
+      "segments": 2,
+      "segment_bytes": 262144,
+      "shard_bytes": 524288,
+      "block_bytes": 16777216,
+      "offset": 8661888,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "NHD",
+      "kind": "split-view",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        64
+      ],
+      "preads": 1,
+      "first_stride": 524288,
+      "segments": 64,
+      "segment_bytes": 262144,
+      "shard_bytes": 16777216,
+      "block_bytes": 16777216,
+      "offset": 8661888,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "NHD",
+      "kind": "split-view",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        2
+      ],
+      "preads": 32,
+      "first_stride": 524288,
+      "segments": 2,
+      "segment_bytes": 262144,
+      "shard_bytes": 524288,
+      "block_bytes": 16777216,
+      "offset": 8661888,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "NHD",
+      "kind": "fused",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        32
+      ],
+      "preads": 1,
+      "first_stride": 524288,
+      "segments": 32,
+      "segment_bytes": 524288,
+      "shard_bytes": 16777216,
+      "block_bytes": 16777216,
+      "offset": 8661888,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "NHD",
+      "kind": "fused",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        1
+      ],
+      "preads": 32,
+      "first_stride": 524288,
+      "segments": 1,
+      "segment_bytes": 524288,
+      "shard_bytes": 524288,
+      "block_bytes": 16777216,
+      "offset": 8661888,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "kv-first",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        64
+      ],
+      "preads": 1,
+      "first_stride": 262144,
+      "segments": 64,
+      "segment_bytes": 262144,
+      "shard_bytes": 16777216,
+      "block_bytes": 16777216,
+      "offset": 8750464,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "kv-first",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        2
+      ],
+      "preads": 32,
+      "first_stride": 262144,
+      "segments": 2,
+      "segment_bytes": 262144,
+      "shard_bytes": 524288,
+      "block_bytes": 16777216,
+      "offset": 8750464,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "split-view",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        64
+      ],
+      "preads": 1,
+      "first_stride": 524288,
+      "segments": 64,
+      "segment_bytes": 262144,
+      "shard_bytes": 16777216,
+      "block_bytes": 16777216,
+      "offset": 8750464,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "split-view",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        2
+      ],
+      "preads": 32,
+      "first_stride": 524288,
+      "segments": 2,
+      "segment_bytes": 262144,
+      "shard_bytes": 524288,
+      "block_bytes": 16777216,
+      "offset": 8750464,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "fused",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        32
+      ],
+      "preads": 1,
+      "first_stride": 524288,
+      "segments": 32,
+      "segment_bytes": 524288,
+      "shard_bytes": 16777216,
+      "block_bytes": 16777216,
+      "offset": 8750464,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "fused",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        1
+      ],
+      "preads": 32,
+      "first_stride": 524288,
+      "segments": 1,
+      "segment_bytes": 524288,
+      "shard_bytes": 524288,
+      "block_bytes": 16777216,
+      "offset": 8750464,
+      "element_hex": "c03f"
+    }
+  ],
+  "groups": [
+    {
+      "fa": 2,
+      "sw": 3,
+      "groups": [
+        [
+          "F0",
+          "F1"
+        ],
+        [
+          "W0",
+          "W2"
+        ],
+        [
+          "W1"
+        ]
+      ]
+    },
+    {
+      "fa": 2,
+      "sw": 4,
+      "groups": [
+        [
+          "F0",
+          "F1"
+        ],
+        [
+          "W0",
+          "W2"
+        ],
+        [
+          "W1",
+          "W3"
+        ]
+      ]
+    },
+    {
+      "fa": 3,
+      "sw": 4,
+      "groups": [
+        [
+          "F0",
+          "F1",
+          "F2"
+        ],
+        [
+          "W0",
+          "W1",
+          "W2",
+          "W3"
+        ]
+      ]
+    },
+    {
+      "fa": 4,
+      "sw": 6,
+      "groups": [
+        [
+          "F0",
+          "F1",
+          "F2",
+          "F3"
+        ],
+        [
+          "W0",
+          "W2",
+          "W4"
+        ],
+        [
+          "W1",
+          "W3",
+          "W5"
+        ]
+      ]
+    },
+    {
+      "fa": 4,
+      "sw": 5,
+      "groups": [
+        [
+          "F0",
+          "F1",
+          "F2",
+          "F3"
+        ],
+        [
+          "W0",
+          "W1",
+          "W2",
+          "W3",
+          "W4"
+        ]
+      ]
+    },
+    {
+      "fa": 8,
+      "sw": 12,
+      "groups": [
+        [
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
+        [
+          "W0",
+          "W2",
+          "W4",
+          "W6",
+          "W8",
+          "W10"
+        ],
+        [
+          "W1",
+          "W3",
+          "W5",
+          "W7",
+          "W9",
+          "W11"
+        ]
+      ]
+    },
+    {
+      "fa": 10,
+      "sw": 30,
+      "groups": [
+        [
+          "F0",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7",
+          "F8",
+          "F9"
+        ],
+        [
+          "W0",
+          "W3",
+          "W6",
+          "W9",
+          "W12",
+          "W15",
+          "W18",
+          "W21",
+          "W24",
+          "W27"
+        ],
+        [
+          "W1",
+          "W4",
+          "W7",
+          "W10",
+          "W13",
+          "W16",
+          "W19",
+          "W22",
+          "W25",
+          "W28"
+        ],
+        [
+          "W2",
+          "W5",
+          "W8",
+          "W11",
+          "W14",
+          "W17",
+          "W20",
+          "W23",
+          "W26",
+          "W29"
+        ]
+      ]
+    }
+  ],
+  "r17": [
+    {
+      "order": "NHD",
+      "kind": "kv-first",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        64
+      ],
+      "preads": 1,
+      "first_stride": 131072,
+      "segments": 64,
+      "segment_bytes": 131072,
+      "shard_bytes": 8388608,
+      "block_bytes": 8388608,
+      "offset": 4331392,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "NHD",
+      "kind": "kv-first",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        2
+      ],
+      "preads": 32,
+      "first_stride": 131072,
+      "segments": 2,
+      "segment_bytes": 131072,
+      "shard_bytes": 262144,
+      "block_bytes": 8388608,
+      "offset": 4331392,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "kv-first",
+      "strategy": "Direct",
+      "shape": [
+        1,
+        64
+      ],
+      "preads": 1,
+      "first_stride": 131072,
+      "segments": 64,
+      "segment_bytes": 131072,
+      "shard_bytes": 8388608,
+      "block_bytes": 8388608,
+      "offset": 4425088,
+      "element_hex": "c03f"
+    },
+    {
+      "order": "HND",
+      "kind": "kv-first",
+      "strategy": "Layerwise",
+      "shape": [
+        32,
+        1,
+        2
+      ],
+      "preads": 32,
+      "first_stride": 131072,
+      "segments": 2,
+      "segment_bytes": 131072,
+      "shard_bytes": 262144,
+      "block_bytes": 8388608,
+      "offset": 4425088,
+      "element_hex": "c03f"
+    }
+  ]
+}

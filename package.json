@@ -1,0 +1,38 @@
+{
+  "name": "ucm-inference-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node inline.mjs",
+    "test": "vitest run tests/sim.test.ts tests/atlas.test.ts tests/journey.test.ts tests/tour.test.ts",
+    "test:browser": "playwright test",
+    "test:tours": "node tests/replay.mjs",
+    "test:performance": "node tests/performance.mjs",
+    "sources": "node tools/source-index.mjs",
+    "package:offline": "python3 -B tools/package.py"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.6.1",
+    "three": "0.180.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "lucide-react": "0.577.0",
+    "katex": "0.16.47"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/katex": "0.16.7",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.5",
+    "vitest": "4.1.11",
+    "prettier": "3.8.4"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

@@ -1,0 +1,5 @@
+{
+  "ucm": {"repo":"ModelEngine-Group/unified-cache-management","version":"463026843131695e189f953abd33fa657a0e5b0f"},
+  "vllm": {"repo":"vllm-project/vllm","version":"62d4bc3c7e33b1b6c906e233e6af2d3506c482ca","tag":"v0.34.0"},
+  "ascend": {"repo":"vllm-project/vllm-ascend","version":"65e344f91eda8a08fc2a9a9fc4c1e694c5f8ffb5"}
+}
