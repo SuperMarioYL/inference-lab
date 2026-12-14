@@ -105,7 +105,7 @@ with ZipFile(dest, "w", compression=ZIP_DEFLATED) as archive:
             # Documents in a downloaded bundle must keep working without DNS.
             text = (ROOT / name).read_text()
             text = text.replace(
-                "](https://inference-lab.ucm.lei6393.com/",
+                "](https://inference-lab.lei6393.com/",
                 "](dist/inference-lab.html",
             )
             archive.writestr(target, text)

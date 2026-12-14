@@ -8,16 +8,16 @@
 
 ## 选择场景
 
-- [01 冷启动](https://inference-lab.ucm.lei6393.com/#setup?case=1)　没有已存前缀，观察第一批 KV 在哪里产生。
-- [02 热请求重放](https://inference-lab.ucm.lei6393.com/#setup?case=2)　重放已处理过的输入，区分本地命中、外部复用和重算。
-- [03 混合命中](https://inference-lab.ucm.lei6393.com/#setup?case=3)　同一个请求，前缀分布在显存、主机和存储中。
-- [04 多请求争用](https://inference-lab.ucm.lei6393.com/#setup?case=4)　多个序列竞争预算与物理页，观察谁被抢占。
-- [05 模型结构对照](https://inference-lab.ucm.lei6393.com/#setup?case=5)　锁定同一输入，比较全注意力与混合滑窗的块表。
-- [06 多卡推理](https://inference-lab.ucm.lei6393.com/#setup?case=6)　沿着分片、专家路由与通信，观察多个 Rank 协作。
-- [07 P/D 分离](https://inference-lab.ucm.lei6393.com/#setup?case=7)　追踪同一个请求跨实例交接，区分传输与前缀复用。
-- [08 分层加载](https://inference-lab.ucm.lei6393.com/#setup?case=8)　比较整块等待与逐层预读，定位前向中的空档。
-- [09 故障恢复](https://inference-lab.ucm.lei6393.com/#setup?case=9)　等到了完成回执，为什么还要重新计算？
-- [10 多模态与投机解码](https://inference-lab.ucm.lei6393.com/#setup?case=10)　从媒体编码到候选验证，检查被选中的 KV。
+- [01 冷启动](https://inference-lab.lei6393.com/#setup?case=1)　没有已存前缀，观察第一批 KV 在哪里产生。
+- [02 热请求重放](https://inference-lab.lei6393.com/#setup?case=2)　重放已处理过的输入，区分本地命中、外部复用和重算。
+- [03 混合命中](https://inference-lab.lei6393.com/#setup?case=3)　同一个请求，前缀分布在显存、主机和存储中。
+- [04 多请求争用](https://inference-lab.lei6393.com/#setup?case=4)　多个序列竞争预算与物理页，观察谁被抢占。
+- [05 模型结构对照](https://inference-lab.lei6393.com/#setup?case=5)　锁定同一输入，比较全注意力与混合滑窗的块表。
+- [06 多卡推理](https://inference-lab.lei6393.com/#setup?case=6)　沿着分片、专家路由与通信，观察多个 Rank 协作。
+- [07 P/D 分离](https://inference-lab.lei6393.com/#setup?case=7)　追踪同一个请求跨实例交接，区分传输与前缀复用。
+- [08 分层加载](https://inference-lab.lei6393.com/#setup?case=8)　比较整块等待与逐层预读，定位前向中的空档。
+- [09 故障恢复](https://inference-lab.lei6393.com/#setup?case=9)　等到了完成回执，为什么还要重新计算？
+- [10 多模态与投机解码](https://inference-lab.lei6393.com/#setup?case=10)　从媒体编码到候选验证，检查被选中的 KV。
 
 ## R17 · 混合命中
 
@@ -25,44 +25,44 @@
 
 | 事件 | 主体与镜头 | 第 134 个位置在事件入口的状态 | 主要状态变化或后果 |
 | --- | --- | --- | --- |
-| [01 建立缓存布局](https://inference-lab.ucm.lei6393.com/#run?case=3&step=0) | EngineCore · 服务器 | 启动规划 · 尚未接收 R17 | 每 Rank 的 KV 池为 256 MiB。按页取整可容纳 32 页，P0 保留为空块，可分配 31 页。 |
-| [02 R17 进入推理系统](https://inference-lab.ucm.lei6393.com/#run?case=3&step=1) | API Server · 引擎 | 输入 ID 134 · 尚未查找 | 传入已分词的 ID。前 4 个完整块可计算前缀键，尾部 2 个位置尚未封块。 |
-| [03 调度器检查等待队列](https://inference-lab.ucm.lei6393.com/#run?case=3&step=2) | Scheduler · 引擎 | 输入 ID 134 · 尚未查找 | 先查本地 APC，再从本地命中边界向外查找连续前缀。由查询结果决定本轮是否给 R17 分配计算预算。 |
-| [04 找到可复用的前缀](https://inference-lab.ucm.lei6393.com/#run?case=3&step=3) | Scheduler Connector · 块表 | DRAM 命中 · 待分配 | 外部要交付 2 个整块，成功后只需计算 130 个输入位置。 |
-| [05 先分配，后交付](https://inference-lab.ucm.lei6393.com/#run?case=3&step=4) | KV Cache Manager · 块表 | 已分配，未就绪 | 目标地址已确定。外部页在交付前不进入可复用前缀。 |
-| [06 绑定外部键与目标页](https://inference-lab.ucm.lei6393.com/#run?case=3&step=5) | Scheduler → Worker · 引擎 | 地址已绑定 · 尚未搬运 | 调度器预记到 384，本轮给 R17 的计算预算为 0。下发的是键与页号，Worker 随后提交加载。 |
-| [07 等待外部 KV](https://inference-lab.ucm.lei6393.com/#run?case=3&step=6) | Scheduler · Worker · 传输 | 主机就绪，等待复制 | 其他请求仍占用本轮 65 个计算位置。R18 Decode 1，R19 Prefill 64。 |
-| [08 必要数据已交付](https://inference-lab.ucm.lei6393.com/#run?case=3&step=7) | Worker → EngineCore · 块表 | 回执通过 · KV 已就绪 | 完成集合允许调度器在下一次调度时接回 R17。此时尚未开始下一段前向。 |
-| [09 确认有效前缀](https://inference-lab.ucm.lei6393.com/#run?case=3&step=8) | Scheduler · 引擎 | 就绪 · 纳入连续前缀 | 还要计算 130 个输入位置。复用省下了这些位置的前向，它们的 K/V 仍可被后面的查询读取。 |
-| [10 调度 Prefill · 位置 385–448](https://inference-lab.ucm.lei6393.com/#run?case=3&step=9) | Scheduler · 引擎 | HBM · 可读取 | 检查当前分块需要的页，已有页可直接续写。 |
-| [11 为本轮更新块表](https://inference-lab.ucm.lei6393.com/#run?case=3&step=10) | KV Cache Manager · 块表 | HBM · 可读取 | 本轮沿用已有映射，只为缺少的逻辑块分配新页。槽号 = 页号 × 块长 + 页内偏移。 |
-| [12 计算位置 385–448](https://inference-lab.ucm.lei6393.com/#run?case=3&step=11) | Model Runner · 本轮前向 | Q385–448 读取 | 并行计算汇合后，有效边界推进到 448。还需处理 66 个输入位置。 |
-| [13 TP 通信 · 位置 385–448](https://inference-lab.ucm.lei6393.com/#run?case=3&step=12) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 64 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
-| [14 调度 Prefill · 位置 449–512](https://inference-lab.ucm.lei6393.com/#run?case=3&step=13) | Scheduler · 引擎 | HBM · 可读取 | 检查当前分块需要的页，已有页可直接续写。 |
-| [15 计算位置 449–512](https://inference-lab.ucm.lei6393.com/#run?case=3&step=14) | Model Runner · 本轮前向 | Q449–512 读取 | 并行计算汇合后，有效边界推进到 512。还需处理 2 个输入位置。 |
-| [16 TP 通信 · 位置 449–512](https://inference-lab.ucm.lei6393.com/#run?case=3&step=15) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 64 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
-| [17 异步写回完整块](https://inference-lab.ucm.lei6393.com/#run?case=3&step=16) | Worker Connector · 传输 | 仍持有 · 无本页写回 | 先做 D2H，再发布完整对象。下一轮前向无需等待写回，页引用由请求持有至回报完成。 |
-| [18 调度 Prefill · 位置 513–514](https://inference-lab.ucm.lei6393.com/#run?case=3&step=17) | Scheduler · 引擎 | HBM · 可读取 | 检查当前分块需要的页，已有页可直接续写。 |
-| [19 为本轮更新块表](https://inference-lab.ucm.lei6393.com/#run?case=3&step=18) | KV Cache Manager · 块表 | HBM · 可读取 | 本轮沿用已有映射，只为缺少的逻辑块分配新页。槽号 = 页号 × 块长 + 页内偏移。 |
-| [20 计算位置 513–514](https://inference-lab.ucm.lei6393.com/#run?case=3&step=19) | Model Runner · 本轮前向 | Q513–514 读取 | 并行计算汇合后，有效边界推进到 514。下一步用末行结果投影到词表。 |
-| [21 TP 通信 · 位置 513–514](https://inference-lab.ucm.lei6393.com/#run?case=3&step=20) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 2 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
-| [22 从最后一行计算 logits](https://inference-lab.ucm.lei6393.com/#run?case=3&step=21) | Sampler · 输出投影 | 末行前向完成 · 保留 KV | Attention 的权重分布在历史位置上。这里的 Softmax 分布在候选 ID 上，首个结果来自最后一次 Prefill。 |
-| [23 首个 token 返回](https://inference-lab.ucm.lei6393.com/#run?case=3&step=22) | Output Processor · 引擎 | 下一轮继续保留 | 把 ID 308 交回调度器。下一次前向才会为位置 515 追加 K/V。 |
-| [24 第 1 轮 Decode 调度](https://inference-lab.ucm.lei6393.com/#run?case=3&step=23) | Scheduler · 引擎 | HBM · 可读取 | 上次采样的 token 作为下一次前向输入，先检查 KV 追加位置。 |
-| [25 追加位置 515](https://inference-lab.ucm.lei6393.com/#run?case=3&step=24) | Model Runner · 本轮前向 | Q515 读取 | 确认写入 1 个位置。本轮沿用已分配页。 |
-| [26 TP 通信 · 位置 515](https://inference-lab.ucm.lei6393.com/#run?case=3&step=25) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 1 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
-| [27 输出 2 / 4](https://inference-lab.ucm.lei6393.com/#run?case=3&step=26) | Output Processor · 引擎 | 下一轮继续保留 | 把 ID 307 交回调度器。下一次前向才会为位置 516 追加 K/V。 |
-| [28 第 2 轮 Decode 调度](https://inference-lab.ucm.lei6393.com/#run?case=3&step=27) | Scheduler · 引擎 | HBM · 可读取 | 上次采样的 token 作为下一次前向输入，先检查 KV 追加位置。 |
-| [29 追加位置 516](https://inference-lab.ucm.lei6393.com/#run?case=3&step=28) | Model Runner · 本轮前向 | Q516 读取 | 确认写入 1 个位置。本轮沿用已分配页。 |
-| [30 TP 通信 · 位置 516](https://inference-lab.ucm.lei6393.com/#run?case=3&step=29) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 1 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
-| [31 输出 3 / 4](https://inference-lab.ucm.lei6393.com/#run?case=3&step=30) | Output Processor · 引擎 | 下一轮继续保留 | 把 ID 309 交回调度器。下一次前向才会为位置 517 追加 K/V。 |
-| [32 第 3 轮 Decode 调度](https://inference-lab.ucm.lei6393.com/#run?case=3&step=31) | Scheduler · 引擎 | HBM · 可读取 | 上次采样的 token 作为下一次前向输入，先检查 KV 追加位置。 |
-| [33 追加位置 517](https://inference-lab.ucm.lei6393.com/#run?case=3&step=32) | Model Runner · 本轮前向 | Q517 读取 | 确认写入 1 个位置。本轮沿用已分配页。 |
-| [34 TP 通信 · 位置 517](https://inference-lab.ucm.lei6393.com/#run?case=3&step=33) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 1 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
-| [35 输出 4 / 4](https://inference-lab.ucm.lei6393.com/#run?case=3&step=34) | Output Processor · 引擎 | 读取结束 · 等待回收 | 达到输出上限。最后返回的 ID 不会再进入下一次前向，也不会产生新的 KV 槽。 |
-| [36 返回最后一个结果](https://inference-lab.ucm.lei6393.com/#run?case=3&step=35) | Scheduler · 引擎 | 仍持有 · 无本页写回 | 还有异步保存任务，不能立即归还相关页。 |
-| [37 等待保存完成](https://inference-lab.ucm.lei6393.com/#run?case=3&step=36) | Worker · Store · 传输 | 仍持有 · 无本页写回 | 按请求延迟释放。即使某页没有参与写回，调度器仍要等 finished_sending 再归还这组引用。 |
-| [38 归还物理页引用](https://inference-lab.ucm.lei6393.com/#run?case=3&step=37) | KV Cache Manager · 块表 | P7 引用已归还 | R17 不再能按旧块表访问。归还引用不等于擦除数据，带有完整前缀键的空闲页可以再次命中，也可能被淘汰。 |
+| [01 建立缓存布局](https://inference-lab.lei6393.com/#run?case=3&step=0) | EngineCore · 服务器 | 启动规划 · 尚未接收 R17 | 每 Rank 的 KV 池为 256 MiB。按页取整可容纳 32 页，P0 保留为空块，可分配 31 页。 |
+| [02 R17 进入推理系统](https://inference-lab.lei6393.com/#run?case=3&step=1) | API Server · 引擎 | 输入 ID 134 · 尚未查找 | 传入已分词的 ID。前 4 个完整块可计算前缀键，尾部 2 个位置尚未封块。 |
+| [03 调度器检查等待队列](https://inference-lab.lei6393.com/#run?case=3&step=2) | Scheduler · 引擎 | 输入 ID 134 · 尚未查找 | 先查本地 APC，再从本地命中边界向外查找连续前缀。由查询结果决定本轮是否给 R17 分配计算预算。 |
+| [04 找到可复用的前缀](https://inference-lab.lei6393.com/#run?case=3&step=3) | Scheduler Connector · 块表 | DRAM 命中 · 待分配 | 外部要交付 2 个整块，成功后只需计算 130 个输入位置。 |
+| [05 先分配，后交付](https://inference-lab.lei6393.com/#run?case=3&step=4) | KV Cache Manager · 块表 | 已分配，未就绪 | 目标地址已确定。外部页在交付前不进入可复用前缀。 |
+| [06 绑定外部键与目标页](https://inference-lab.lei6393.com/#run?case=3&step=5) | Scheduler → Worker · 引擎 | 地址已绑定 · 尚未搬运 | 调度器预记到 384，本轮给 R17 的计算预算为 0。下发的是键与页号，Worker 随后提交加载。 |
+| [07 等待外部 KV](https://inference-lab.lei6393.com/#run?case=3&step=6) | Scheduler · Worker · 传输 | 主机就绪，等待复制 | 其他请求仍占用本轮 65 个计算位置。R18 Decode 1，R19 Prefill 64。 |
+| [08 必要数据已交付](https://inference-lab.lei6393.com/#run?case=3&step=7) | Worker → EngineCore · 块表 | 回执通过 · KV 已就绪 | 完成集合允许调度器在下一次调度时接回 R17。此时尚未开始下一段前向。 |
+| [09 确认有效前缀](https://inference-lab.lei6393.com/#run?case=3&step=8) | Scheduler · 引擎 | 就绪 · 纳入连续前缀 | 还要计算 130 个输入位置。复用省下了这些位置的前向，它们的 K/V 仍可被后面的查询读取。 |
+| [10 调度 Prefill · 位置 385–448](https://inference-lab.lei6393.com/#run?case=3&step=9) | Scheduler · 引擎 | HBM · 可读取 | 检查当前分块需要的页，已有页可直接续写。 |
+| [11 为本轮更新块表](https://inference-lab.lei6393.com/#run?case=3&step=10) | KV Cache Manager · 块表 | HBM · 可读取 | 本轮沿用已有映射，只为缺少的逻辑块分配新页。槽号 = 页号 × 块长 + 页内偏移。 |
+| [12 计算位置 385–448](https://inference-lab.lei6393.com/#run?case=3&step=11) | Model Runner · 本轮前向 | Q385–448 读取 | 并行计算汇合后，有效边界推进到 448。还需处理 66 个输入位置。 |
+| [13 TP 通信 · 位置 385–448](https://inference-lab.lei6393.com/#run?case=3&step=12) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 64 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
+| [14 调度 Prefill · 位置 449–512](https://inference-lab.lei6393.com/#run?case=3&step=13) | Scheduler · 引擎 | HBM · 可读取 | 检查当前分块需要的页，已有页可直接续写。 |
+| [15 计算位置 449–512](https://inference-lab.lei6393.com/#run?case=3&step=14) | Model Runner · 本轮前向 | Q449–512 读取 | 并行计算汇合后，有效边界推进到 512。还需处理 2 个输入位置。 |
+| [16 TP 通信 · 位置 449–512](https://inference-lab.lei6393.com/#run?case=3&step=15) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 64 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
+| [17 异步写回完整块](https://inference-lab.lei6393.com/#run?case=3&step=16) | Worker Connector · 传输 | 仍持有 · 无本页写回 | 先做 D2H，再发布完整对象。下一轮前向无需等待写回，页引用由请求持有至回报完成。 |
+| [18 调度 Prefill · 位置 513–514](https://inference-lab.lei6393.com/#run?case=3&step=17) | Scheduler · 引擎 | HBM · 可读取 | 检查当前分块需要的页，已有页可直接续写。 |
+| [19 为本轮更新块表](https://inference-lab.lei6393.com/#run?case=3&step=18) | KV Cache Manager · 块表 | HBM · 可读取 | 本轮沿用已有映射，只为缺少的逻辑块分配新页。槽号 = 页号 × 块长 + 页内偏移。 |
+| [20 计算位置 513–514](https://inference-lab.lei6393.com/#run?case=3&step=19) | Model Runner · 本轮前向 | Q513–514 读取 | 并行计算汇合后，有效边界推进到 514。下一步用末行结果投影到词表。 |
+| [21 TP 通信 · 位置 513–514](https://inference-lab.lei6393.com/#run?case=3&step=20) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 2 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
+| [22 从最后一行计算 logits](https://inference-lab.lei6393.com/#run?case=3&step=21) | Sampler · 输出投影 | 末行前向完成 · 保留 KV | Attention 的权重分布在历史位置上。这里的 Softmax 分布在候选 ID 上，首个结果来自最后一次 Prefill。 |
+| [23 首个 token 返回](https://inference-lab.lei6393.com/#run?case=3&step=22) | Output Processor · 引擎 | 下一轮继续保留 | 把 ID 308 交回调度器。下一次前向才会为位置 515 追加 K/V。 |
+| [24 第 1 轮 Decode 调度](https://inference-lab.lei6393.com/#run?case=3&step=23) | Scheduler · 引擎 | HBM · 可读取 | 上次采样的 token 作为下一次前向输入，先检查 KV 追加位置。 |
+| [25 追加位置 515](https://inference-lab.lei6393.com/#run?case=3&step=24) | Model Runner · 本轮前向 | Q515 读取 | 确认写入 1 个位置。本轮沿用已分配页。 |
+| [26 TP 通信 · 位置 515](https://inference-lab.lei6393.com/#run?case=3&step=25) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 1 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
+| [27 输出 2 / 4](https://inference-lab.lei6393.com/#run?case=3&step=26) | Output Processor · 引擎 | 下一轮继续保留 | 把 ID 307 交回调度器。下一次前向才会为位置 516 追加 K/V。 |
+| [28 第 2 轮 Decode 调度](https://inference-lab.lei6393.com/#run?case=3&step=27) | Scheduler · 引擎 | HBM · 可读取 | 上次采样的 token 作为下一次前向输入，先检查 KV 追加位置。 |
+| [29 追加位置 516](https://inference-lab.lei6393.com/#run?case=3&step=28) | Model Runner · 本轮前向 | Q516 读取 | 确认写入 1 个位置。本轮沿用已分配页。 |
+| [30 TP 通信 · 位置 516](https://inference-lab.lei6393.com/#run?case=3&step=29) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 1 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
+| [31 输出 3 / 4](https://inference-lab.lei6393.com/#run?case=3&step=30) | Output Processor · 引擎 | 下一轮继续保留 | 把 ID 309 交回调度器。下一次前向才会为位置 517 追加 K/V。 |
+| [32 第 3 轮 Decode 调度](https://inference-lab.lei6393.com/#run?case=3&step=31) | Scheduler · 引擎 | HBM · 可读取 | 上次采样的 token 作为下一次前向输入，先检查 KV 追加位置。 |
+| [33 追加位置 517](https://inference-lab.lei6393.com/#run?case=3&step=32) | Model Runner · 本轮前向 | Q517 读取 | 确认写入 1 个位置。本轮沿用已分配页。 |
+| [34 TP 通信 · 位置 517](https://inference-lab.lei6393.com/#run?case=3&step=33) | 并行执行组 · 并行通信 | 保留历史 KV · 归约激活 | 这里按每层一次环形归约估算每 Rank 的发送量。合并的是 1 个位置的部分结果，历史 KV 仍留在各自的 Rank。 |
+| [35 输出 4 / 4](https://inference-lab.lei6393.com/#run?case=3&step=34) | Output Processor · 引擎 | 读取结束 · 等待回收 | 达到输出上限。最后返回的 ID 不会再进入下一次前向，也不会产生新的 KV 槽。 |
+| [36 返回最后一个结果](https://inference-lab.lei6393.com/#run?case=3&step=35) | Scheduler · 引擎 | 仍持有 · 无本页写回 | 还有异步保存任务，不能立即归还相关页。 |
+| [37 等待保存完成](https://inference-lab.lei6393.com/#run?case=3&step=36) | Worker · Store · 传输 | 仍持有 · 无本页写回 | 按请求延迟释放。即使某页没有参与写回，调度器仍要等 finished_sending 再归还这组引用。 |
+| [38 归还物理页引用](https://inference-lab.lei6393.com/#run?case=3&step=37) | KV Cache Manager · 块表 | P7 引用已归还 | R17 不再能按旧块表访问。归还引用不等于擦除数据，带有完整前缀键的空闲页可以再次命中，也可能被淘汰。 |
 
 ## 第 134 个位置的生命周期
 
@@ -70,24 +70,24 @@
 
 | 模拟时刻 | 关联步骤 | 观察要点 |
 | --- | --- | --- |
-| [0.020 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=1&view=engine&token=133) | 进入请求 | 输入 ID 134。零基索引 133 = 1 × 128 + 5，对应 B1 内偏移 5。 |
-| [0.115 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=3&view=pool&token=133) | 查询 B1 | UCM 外部匹配，主机槽已就绪。无需发起后端数据读取。 |
-| [0.205 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=4&view=pool&token=133) | 绑定到 P7 | M/DP0/R0/KV/P7@1　·　G0　·　槽 901 |
-| [0.235 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=5&view=engine&token=133) | 传递加载元数据 | B1 的外部键与 P7 配对。此时还没有提交数据搬运。 |
-| [0.270 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=6&view=transfer&token=133) | 等待整批交付 | 记账 384，有效 128。R17 本轮前向 0 个位置。 |
-| [0.408 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=6&view=transfer&token=133&progress=0.11648328953959453) | DRAM → HBM | B1 → HBM · 8 MiB / R0 · 0.282 ms–0.534 ms |
-| [0.534 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=6&view=transfer&token=133&progress=0.22284275557820918) | 已拷入，仍不可读 | B1 的复制已结束。其余传输仍在进行，必须等整批回执。 |
-| [1.455 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=7&view=tensor&token=133) | 位置可用 | 第 134 个位置已在有效范围内。查看 L16 的张量分量。 |
-| [1.481 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=8&view=engine&token=133) | 恢复调度 | 前 384 个位置已确认。保留该处 KV，跳过 Q134 的前向。 |
-| [1.573 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=11&view=attention&token=133&query=447) | Prefill · 读取 · 查询位置 448 | Q385–448 读取这行 K/V。沿用 P7 的槽 901。 |
-| [3.132 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=14&view=attention&token=133&query=511) | Prefill · 读取 · 查询位置 512 | Q449–512 读取这行 K/V。沿用 P7 的槽 901。 |
-| [4.731 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=19&view=attention&token=133&query=513) | Prefill · 读取 · 查询位置 514 | Q513–514 读取这行 K/V。沿用 P7 的槽 901。 |
-| [4.929 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=24&view=attention&token=133&query=514) | Decode · 读取 · 查询位置 515 | Q515 读取这行 K/V。沿用 P7 的槽 901。 |
-| [5.221 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=28&view=attention&token=133&query=515) | Decode · 读取 · 查询位置 516 | Q516 读取这行 K/V。沿用 P7 的槽 901。 |
-| [5.513 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=32&view=attention&token=133&query=516) | Decode · 读取 · 查询位置 517 | Q517 读取这行 K/V。沿用 P7 的槽 901。 |
-| [5.773 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=35&view=engine&token=133) | 生成结束 | 返回 4 个结果，当前实例仍持有 P7。 |
-| [5.803 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=36&view=transfer&token=133) | 等待保存完成 | B1 未参与这次写回，仍随请求持有。等待 B3 的保存回执。 |
-| [6.237 ms](https://inference-lab.ucm.lei6393.com/#run?case=3&step=37&view=pool&token=133) | 解除映射 | M/DP0/R0/KV/P7@1 · 该请求的页引用归零。完整缓存页可被再次命中或淘汰。 |
+| [0.020 ms](https://inference-lab.lei6393.com/#run?case=3&step=1&view=engine&token=133) | 进入请求 | 输入 ID 134。零基索引 133 = 1 × 128 + 5，对应 B1 内偏移 5。 |
+| [0.115 ms](https://inference-lab.lei6393.com/#run?case=3&step=3&view=pool&token=133) | 查询 B1 | UCM 外部匹配，主机槽已就绪。无需发起后端数据读取。 |
+| [0.205 ms](https://inference-lab.lei6393.com/#run?case=3&step=4&view=pool&token=133) | 绑定到 P7 | M/DP0/R0/KV/P7@1　·　G0　·　槽 901 |
+| [0.235 ms](https://inference-lab.lei6393.com/#run?case=3&step=5&view=engine&token=133) | 传递加载元数据 | B1 的外部键与 P7 配对。此时还没有提交数据搬运。 |
+| [0.270 ms](https://inference-lab.lei6393.com/#run?case=3&step=6&view=transfer&token=133) | 等待整批交付 | 记账 384，有效 128。R17 本轮前向 0 个位置。 |
+| [0.408 ms](https://inference-lab.lei6393.com/#run?case=3&step=6&view=transfer&token=133&progress=0.11648328953959453) | DRAM → HBM | B1 → HBM · 8 MiB / R0 · 0.282 ms–0.534 ms |
+| [0.534 ms](https://inference-lab.lei6393.com/#run?case=3&step=6&view=transfer&token=133&progress=0.22284275557820918) | 已拷入，仍不可读 | B1 的复制已结束。其余传输仍在进行，必须等整批回执。 |
+| [1.455 ms](https://inference-lab.lei6393.com/#run?case=3&step=7&view=tensor&token=133) | 位置可用 | 第 134 个位置已在有效范围内。查看 L16 的张量分量。 |
+| [1.481 ms](https://inference-lab.lei6393.com/#run?case=3&step=8&view=engine&token=133) | 恢复调度 | 前 384 个位置已确认。保留该处 KV，跳过 Q134 的前向。 |
+| [1.573 ms](https://inference-lab.lei6393.com/#run?case=3&step=11&view=attention&token=133&query=447) | Prefill · 读取 · 查询位置 448 | Q385–448 读取这行 K/V。沿用 P7 的槽 901。 |
+| [3.132 ms](https://inference-lab.lei6393.com/#run?case=3&step=14&view=attention&token=133&query=511) | Prefill · 读取 · 查询位置 512 | Q449–512 读取这行 K/V。沿用 P7 的槽 901。 |
+| [4.731 ms](https://inference-lab.lei6393.com/#run?case=3&step=19&view=attention&token=133&query=513) | Prefill · 读取 · 查询位置 514 | Q513–514 读取这行 K/V。沿用 P7 的槽 901。 |
+| [4.929 ms](https://inference-lab.lei6393.com/#run?case=3&step=24&view=attention&token=133&query=514) | Decode · 读取 · 查询位置 515 | Q515 读取这行 K/V。沿用 P7 的槽 901。 |
+| [5.221 ms](https://inference-lab.lei6393.com/#run?case=3&step=28&view=attention&token=133&query=515) | Decode · 读取 · 查询位置 516 | Q516 读取这行 K/V。沿用 P7 的槽 901。 |
+| [5.513 ms](https://inference-lab.lei6393.com/#run?case=3&step=32&view=attention&token=133&query=516) | Decode · 读取 · 查询位置 517 | Q517 读取这行 K/V。沿用 P7 的槽 901。 |
+| [5.773 ms](https://inference-lab.lei6393.com/#run?case=3&step=35&view=engine&token=133) | 生成结束 | 返回 4 个结果，当前实例仍持有 P7。 |
+| [5.803 ms](https://inference-lab.lei6393.com/#run?case=3&step=36&view=transfer&token=133) | 等待保存完成 | B1 未参与这次写回，仍随请求持有。等待 B3 的保存回执。 |
+| [6.237 ms](https://inference-lab.lei6393.com/#run?case=3&step=37&view=pool&token=133) | 解除映射 | M/DP0/R0/KV/P7@1 · 该请求的页引用归零。完整缓存页可被再次命中或淘汰。 |
 
 ## 00 引擎准备
 
@@ -97,7 +97,7 @@
 - [`get_kv_cache_groups`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_planning.py#L1157)　vllm/v1/core/kv_cache_planning.py · L1157
 - [`get_kv_cache_config_from_groups`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_planning.py#L722)　vllm/v1/core/kv_cache_planning.py · L722
 
-### [GQA 的 KV 容量为什么不随 TP 一直下降？](https://inference-lab.ucm.lei6393.com/#kv-01)
+### [GQA 的 KV 容量为什么不随 TP 一直下降？](https://inference-lab.lei6393.com/#kv-01)
 
 数据专题 · 模型状态　/　布局分组
 
@@ -107,7 +107,7 @@
 - [`AttentionSpec`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/kv_cache_interface.py#L559)　vllm/v1/kv_cache_interface.py · L559
 - [`getEmbeddedModelConfigs`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/docs/docs-site/docs/assets/model-configs.js#L52)　docs/docs-site/docs/assets/model-configs.js · L52
 
-### [MLA 的 latent、RoPE 分量和普通 K/V 有何区别？](https://inference-lab.ucm.lei6393.com/#kv-02)
+### [MLA 的 latent、RoPE 分量和普通 K/V 有何区别？](https://inference-lab.lei6393.com/#kv-02)
 
 数据专题 · 模型状态　/　布局分组
 
@@ -117,7 +117,7 @@
 - [`UCMDirectConnector._get_mla_dump_slice`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L1864)　ucm/integration/vllm/ucm_connector.py · L1864
 - [`getEmbeddedModelConfigs`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/docs/docs-site/docs/assets/model-configs.js#L52)　docs/docs-site/docs/assets/model-configs.js · L52
 
-### [稀疏 Indexer 的索引和 scale 占多少？](https://inference-lab.ucm.lei6393.com/#kv-03)
+### [稀疏 Indexer 的索引和 scale 占多少？](https://inference-lab.lei6393.com/#kv-03)
 
 数据专题 · 模型状态　/　布局分组
 
@@ -126,7 +126,7 @@
 - [`SharedIndexerKVCacheLayout`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L769)　ucm/integration/vllm/ucm_connector.py · L769
 - [`KVCacheLayout._dcp_replicated_scale`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L609)　ucm/integration/vllm/ucm_connector.py · L609
 
-### [DeepSeek V4 系列的窗口、压缩和状态如何共存？](https://inference-lab.ucm.lei6393.com/#kv-04)
+### [DeepSeek V4 系列的窗口、压缩和状态如何共存？](https://inference-lab.lei6393.com/#kv-04)
 
 数据专题 · 模型状态　/　布局分组
 
@@ -138,7 +138,7 @@
 - [`UCMV41CompatibilityTest.test_packed_v41_page_roundtrip_preserves_values_and_scales`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/test/suites/Unit/test_ucm_v41_compat.py#L851)　test/suites/Unit/test_ucm_v41_compat.py · L851
 - [`UCMV41CompatibilityTest.test_ascend_v41_rounds_window_snapshots_to_complete_pages`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/test/suites/Unit/test_ucm_v41_compat.py#L460)　test/suites/Unit/test_ucm_v41_compat.py · L460
 
-### [GLM 与 Qwen 的混合状态如何占用 HBM？](https://inference-lab.ucm.lei6393.com/#kv-05)
+### [GLM 与 Qwen 的混合状态如何占用 HBM？](https://inference-lab.lei6393.com/#kv-05)
 
 数据专题 · 模型状态　/　布局分组
 
@@ -149,7 +149,7 @@
 - [`UCMHLALiteConnector._compute_hla_block_data_size`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/hla_connector.py#L4693)　ucm/integration/vllm/hla_connector.py · L4693
 - [`getEmbeddedModelConfigs`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/docs/docs-site/docs/assets/model-configs.js#L325)　docs/docs-site/docs/assets/model-configs.js · L325
 
-### [GPU / NPU 与 HBM](https://inference-lab.ucm.lei6393.com/#chip)
+### [GPU / NPU 与 HBM](https://inference-lab.lei6393.com/#chip)
 
 推理原理 · 大模型推理基础　/　计算封装
 
@@ -157,7 +157,7 @@
 
 - [`GPUModelRunner`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/model_runner.py)　vllm/v1/worker/gpu/model_runner.py
 
-### [MHA](https://inference-lab.ucm.lei6393.com/#mha)
+### [MHA](https://inference-lab.lei6393.com/#mha)
 
 推理原理 · Attention 与 KV Cache　/　布局分组
 
@@ -165,7 +165,7 @@
 
 - [`LlamaAttention.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [MQA](https://inference-lab.ucm.lei6393.com/#mqa)
+### [MQA](https://inference-lab.lei6393.com/#mqa)
 
 推理原理 · Attention 与 KV Cache　/　布局分组
 
@@ -173,7 +173,7 @@
 
 - [`LlamaAttention.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [GQA](https://inference-lab.ucm.lei6393.com/#gqa)
+### [GQA](https://inference-lab.lei6393.com/#gqa)
 
 推理原理 · Attention 与 KV Cache　/　布局分组
 
@@ -181,7 +181,7 @@
 
 - [`LlamaAttention.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [MLA](https://inference-lab.ucm.lei6393.com/#mla)
+### [MLA](https://inference-lab.lei6393.com/#mla)
 
 推理原理 · Attention 与 KV Cache　/　布局分组
 
@@ -189,7 +189,7 @@ DeepSeek 的一个典型布局缓存压缩潜向量和位置分量，计算时�
 
 - [`FlashMLABackend`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/attention/backends/mla/flashmla.py)　vllm/v1/attention/backends/mla/flashmla.py
 
-### [DSA](https://inference-lab.ucm.lei6393.com/#dsa)
+### [DSA](https://inference-lab.lei6393.com/#dsa)
 
 推理原理 · Attention 与 KV Cache　/　布局分组
 
@@ -197,7 +197,7 @@ DeepSeek 的一个典型布局缓存压缩潜向量和位置分量，计算时�
 
 - [`DeepseekV2Attention`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/deepseek_v2.py)　vllm/model_executor/models/deepseek_v2.py
 
-### [混合注意力](https://inference-lab.ucm.lei6393.com/#hybrid)
+### [混合注意力](https://inference-lab.lei6393.com/#hybrid)
 
 推理原理 · Attention 与 KV Cache　/　布局分组
 
@@ -215,7 +215,7 @@ DeepSeek 的一个典型布局缓存压缩潜向量和位置分量，计算时�
 - [`EngineCore.step`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/engine/core.py#L713)　vllm/v1/engine/core.py · L713
 - [`MooncakeConnector.start_load_kv`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_connector.py#L950)　vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_connector.py · L950
 
-### [Tokenization](https://inference-lab.ucm.lei6393.com/#tokenizer)
+### [Tokenization](https://inference-lab.lei6393.com/#tokenizer)
 
 推理原理 · 大模型推理基础　/　引擎
 
@@ -223,7 +223,7 @@ DeepSeek 的一个典型布局缓存压缩潜向量和位置分量，计算时�
 
 - [`InputProcessor`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/engine/input_processor.py)　vllm/v1/engine/input_processor.py
 
-### [进程与调用关系](https://inference-lab.ucm.lei6393.com/#logic)
+### [进程与调用关系](https://inference-lab.lei6393.com/#logic)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -231,7 +231,7 @@ DeepSeek 的一个典型布局缓存压缩潜向量和位置分量，计算时�
 
 - [`EngineCore`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/engine/core.py)　vllm/v1/engine/core.py
 
-### [EngineCore](https://inference-lab.ucm.lei6393.com/#engine)
+### [EngineCore](https://inference-lab.lei6393.com/#engine)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -239,7 +239,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`EngineCore.step`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/engine/core.py)　vllm/v1/engine/core.py
 
-### [跟随请求](https://inference-lab.ucm.lei6393.com/#follow)
+### [跟随请求](https://inference-lab.lei6393.com/#follow)
 
 推理原理 · UCM 核心机制　/　引擎
 
@@ -257,7 +257,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`Scheduler._preempt_request`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/sched/scheduler.py#L1853)　vllm/v1/core/sched/scheduler.py · L1853
 - [`KVCacheManager.free`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_manager.py#L650)　vllm/v1/core/kv_cache_manager.py · L650
 
-### [请求队列](https://inference-lab.ucm.lei6393.com/#queue)
+### [请求队列](https://inference-lab.lei6393.com/#queue)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -265,7 +265,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`Scheduler.schedule`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/sched/scheduler.py)　vllm/v1/core/sched/scheduler.py
 
-### [Continuous Batching](https://inference-lab.ucm.lei6393.com/#scheduler)
+### [Continuous Batching](https://inference-lab.lei6393.com/#scheduler)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -273,7 +273,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`Scheduler.schedule`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/sched/scheduler.py)　vllm/v1/core/sched/scheduler.py
 
-### [Chunked Prefill](https://inference-lab.ucm.lei6393.com/#chunk)
+### [Chunked Prefill](https://inference-lab.lei6393.com/#chunk)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -281,7 +281,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`Scheduler.schedule`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/sched/scheduler.py)　vllm/v1/core/sched/scheduler.py
 
-### [Token Budget](https://inference-lab.ucm.lei6393.com/#budget)
+### [Token Budget](https://inference-lab.lei6393.com/#budget)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -289,7 +289,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`Scheduler.schedule`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/sched/scheduler.py)　vllm/v1/core/sched/scheduler.py
 
-### [抢占与恢复](https://inference-lab.ucm.lei6393.com/#preempt)
+### [抢占与恢复](https://inference-lab.lei6393.com/#preempt)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -297,7 +297,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`Scheduler._preempt_request`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/sched/scheduler.py)　vllm/v1/core/sched/scheduler.py
 
-### [异步调度](https://inference-lab.ucm.lei6393.com/#async)
+### [异步调度](https://inference-lab.lei6393.com/#async)
 
 推理原理 · vLLM 调度机制　/　引擎
 
@@ -315,7 +315,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`UCMDirectConnector.get_num_new_matched_tokens`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L2431)　ucm/integration/vllm/ucm_connector.py · L2431
 - [`UCMDirectConnector._rank_store_block_ids`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L1889)　ucm/integration/vllm/ucm_connector.py · L1889
 
-### [UCM 怎样把多个组收敛到可恢复边界？](https://inference-lab.ucm.lei6393.com/#kv-10)
+### [UCM 怎样把多个组收敛到可恢复边界？](https://inference-lab.lei6393.com/#kv-10)
 
 数据专题 · 分组与内存规划　/　块表
 
@@ -325,7 +325,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`UCMFAWAConnector._lookup_external_hit_blocks`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/hma_connector.py#L1955)　ucm/integration/vllm/hma_connector.py · L1955
 - [`HybridLinearAttentionLayout.extract_layer_addrs`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/hla_connector.py#L1995)　ucm/integration/vllm/hla_connector.py · L1995
 
-### [内容相同为什么文件名不同？](https://inference-lab.ucm.lei6393.com/#kv-16)
+### [内容相同为什么文件名不同？](https://inference-lab.lei6393.com/#kv-16)
 
 数据专题 · 存储对象与二进制格式　/　块表
 
@@ -338,7 +338,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`SpaceLayout::ActivatedFilePath`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/space_layout.cc#L101)　ucm/store/posix/cc/space_layout.cc · L101
 - [`UCMDirectConnector._rank_store_block_ids`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L1889)　ucm/integration/vllm/ucm_connector.py · L1889
 
-### [一个模型换布局后，哪些旧数据还能复用？](https://inference-lab.ucm.lei6393.com/#kv-28)
+### [一个模型换布局后，哪些旧数据还能复用？](https://inference-lab.lei6393.com/#kv-28)
 
 数据专题 · 一致性、恢复与证据　/　块表
 
@@ -348,7 +348,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`RequestHasher.make_request_block_hasher`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/request_hasher.py#L124)　ucm/integration/vllm/request_hasher.py · L124
 - [`KVCacheLayout._tensor_infos`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L512)　ucm/integration/vllm/ucm_connector.py · L512
 
-### [自动前缀缓存 APC](https://inference-lab.ucm.lei6393.com/#apc)
+### [自动前缀缓存 APC](https://inference-lab.lei6393.com/#apc)
 
 推理原理 · PagedAttention　/　块表
 
@@ -356,7 +356,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`KVCacheManager.get_computed_blocks`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_manager.py)　vllm/v1/core/kv_cache_manager.py
 
-### [链式哈希](https://inference-lab.ucm.lei6393.com/#hash)
+### [链式哈希](https://inference-lab.lei6393.com/#hash)
 
 推理原理 · UCM 核心机制　/　块表
 
@@ -364,7 +364,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`RequestHasher.make_request_block_hasher`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/request_hasher.py)　ucm/integration/vllm/request_hasher.py
 
-### [前缀查询](https://inference-lab.ucm.lei6393.com/#lookup)
+### [前缀查询](https://inference-lab.lei6393.com/#lookup)
 
 推理原理 · UCM 核心机制　/　块表
 
@@ -372,7 +372,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`UcmKVStoreBaseV1.lookup_on_prefix`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/ucmstore_v1.py)　ucm/store/ucmstore_v1.py
 
-### [多 Rank 一致性](https://inference-lab.ucm.lei6393.com/#rank)
+### [多 Rank 一致性](https://inference-lab.lei6393.com/#rank)
 
 推理原理 · UCM 核心机制　/　块表
 
@@ -380,7 +380,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`RankConsistencyManager.lookup_on_prefix`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/rank_consistency.py)　ucm/integration/vllm/rank_consistency.py
 
-### [HLA 混合线性注意力](https://inference-lab.ucm.lei6393.com/#hla)
+### [HLA 混合线性注意力](https://inference-lab.lei6393.com/#hla)
 
 推理原理 · 高级缓存与稀疏计算　/　块表
 
@@ -388,7 +388,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`lookup_external_hit_tokens`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/hla_connector.py)　ucm/integration/vllm/hla_connector.py
 
-### [FAWA 滑动窗口](https://inference-lab.ucm.lei6393.com/#fawa)
+### [FAWA 滑动窗口](https://inference-lab.lei6393.com/#fawa)
 
 推理原理 · 高级缓存与稀疏计算　/　块表
 
@@ -396,7 +396,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`UCMFAWAConnector._lookup_external_hit_blocks`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/hma_connector.py)　ucm/integration/vllm/hma_connector.py
 
-### [多输入一个 token，为什么少搬一整块？](https://inference-lab.ucm.lei6393.com/#boundary)
+### [多输入一个 token，为什么少搬一整块？](https://inference-lab.lei6393.com/#boundary)
 
 工程案例 · 工程案例　/　块表
 
@@ -420,7 +420,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`UCMDirectConnector._generate_dispatch_meta`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L2550)　ucm/integration/vllm/ucm_connector.py · L2550
 - [`UCMLayerWiseConnector.start_load_kv`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3356)　ucm/integration/vllm/ucm_connector.py · L3356
 
-### [两类注意力为什么可能产生三个 KV Cache Group？](https://inference-lab.ucm.lei6393.com/#kv-06)
+### [两类注意力为什么可能产生三个 KV Cache Group？](https://inference-lab.lei6393.com/#kv-06)
 
 数据专题 · 分组与内存规划　/　布局分组
 
@@ -429,7 +429,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`_get_kv_cache_groups_uniform_page_size`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_planning.py#L529)　vllm/v1/core/kv_cache_planning.py · L529
 - [`get_kv_cache_groups`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_planning.py#L1157)　vllm/v1/core/kv_cache_planning.py · L1157
 
-### [页大小不相等，何时改 block size，何时补齐？](https://inference-lab.ucm.lei6393.com/#kv-07)
+### [页大小不相等，何时改 block size，何时补齐？](https://inference-lab.lei6393.com/#kv-07)
 
 数据专题 · 分组与内存规划　/　布局分组
 
@@ -438,7 +438,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`unify_kv_cache_spec_page_size`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_planning.py#L392)　vllm/v1/core/kv_cache_planning.py · L392
 - [`get_kv_cache_groups`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_planning.py#L1157)　vllm/v1/core/kv_cache_planning.py · L1157
 
-### [为什么后备存储的每块宽度可能取最大组而非所有组求和？](https://inference-lab.ucm.lei6393.com/#kv-08)
+### [为什么后备存储的每块宽度可能取最大组而非所有组求和？](https://inference-lab.lei6393.com/#kv-08)
 
 数据专题 · 分组与内存规划　/　布局分组
 
@@ -449,7 +449,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`KVCacheTensor`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/kv_cache_interface.py#L1510)　vllm/v1/kv_cache_interface.py · L1510
 - [`UCMHLALiteConnector._compute_hla_block_data_size`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/hla_connector.py#L4599)　ucm/integration/vllm/hla_connector.py · L4599
 
-### [Block-outer 与 Layer-outer 各自让什么连续？](https://inference-lab.ucm.lei6393.com/#kv-09)
+### [Block-outer 与 Layer-outer 各自让什么连续？](https://inference-lab.lei6393.com/#kv-09)
 
 数据专题 · 分组与内存规划　/　布局分组
 
@@ -458,7 +458,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`compute_layout_strides`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/kv_cache_interface.py#L383)　vllm/v1/kv_cache_interface.py · L383
 - [`get_kv_cache_config_from_groups`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_planning.py#L722)　vllm/v1/core/kv_cache_planning.py · L722
 
-### [同样的 shape 能对应多少种 stride？](https://inference-lab.ucm.lei6393.com/#kv-11)
+### [同样的 shape 能对应多少种 stride？](https://inference-lab.lei6393.com/#kv-11)
 
 数据专题 · 张量布局与设备寻址　/　张量
 
@@ -467,7 +467,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`KVCacheLayout._tensor_infos`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L512)　ucm/integration/vllm/ucm_connector.py · L512
 - [`KVCacheLayout.extract_block_addrs`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L722)　ucm/integration/vllm/ucm_connector.py · L722
 
-### [为什么 bytes_per_block 不能代替 block_stride？](https://inference-lab.ucm.lei6393.com/#kv-12)
+### [为什么 bytes_per_block 不能代替 block_stride？](https://inference-lab.lei6393.com/#kv-12)
 
 数据专题 · 张量布局与设备寻址　/　张量
 
@@ -475,7 +475,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`KVCacheLayout._tensor_infos`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L512)　ucm/integration/vllm/ucm_connector.py · L512
 
-### [NHD 与 HND 总字节相同，内容能否直接互读？](https://inference-lab.ucm.lei6393.com/#kv-13)
+### [NHD 与 HND 总字节相同，内容能否直接互读？](https://inference-lab.lei6393.com/#kv-13)
 
 数据专题 · 张量布局与设备寻址　/　张量
 
@@ -484,7 +484,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`KVCacheLayout._tensor_infos`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L512)　ucm/integration/vllm/ucm_connector.py · L512
 - [`compute_layout_strides`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/kv_cache_interface.py#L383)　vllm/v1/kv_cache_interface.py · L383
 
-### [为什么 Direct 能摊平，通用 Layerwise 却要求规则矩阵？](https://inference-lab.ucm.lei6393.com/#kv-14)
+### [为什么 Direct 能摊平，通用 Layerwise 却要求规则矩阵？](https://inference-lab.lei6393.com/#kv-14)
 
 数据专题 · 张量布局与设备寻址　/　传输
 
@@ -494,7 +494,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`SharedIndexerKVCacheLayout`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L769)　ucm/integration/vllm/ucm_connector.py · L769
 - [`HostToDeviceAsync`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/shared/trans/stream.h#L64)　ucm/shared/trans/stream.h · L64
 
-### [DCP、PP 和 TP 如何改变层号、地址及所有者？](https://inference-lab.ucm.lei6393.com/#kv-15)
+### [DCP、PP 和 TP 如何改变层号、地址及所有者？](https://inference-lab.lei6393.com/#kv-15)
 
 数据专题 · 张量布局与设备寻址　/　张量
 
@@ -504,7 +504,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`UCMDirectConnector._get_mla_dump_slice`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L1864)　ucm/integration/vllm/ucm_connector.py · L1864
 - [`UCMLayerWiseConnector.wait_for_layer_load`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3394)　ucm/integration/vllm/ucm_connector.py · L3394
 
-### [逐分片对齐为什么比整块对齐多 64 KiB？](https://inference-lab.ucm.lei6393.com/#kv-18)
+### [逐分片对齐为什么比整块对齐多 64 KiB？](https://inference-lab.lei6393.com/#kv-18)
 
 数据专题 · 存储对象与二进制格式　/　传输
 
@@ -513,7 +513,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`_get_store_io_sizes`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L226)　ucm/integration/vllm/ucm_connector.py · L226
 - [`UCMDirectConnector._create_store`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L1920)　ucm/integration/vllm/ucm_connector.py · L1920
 
-### [空槽没有地址，为什么还要推进字节偏移？](https://inference-lab.ucm.lei6393.com/#kv-19)
+### [空槽没有地址，为什么还要推进字节偏移？](https://inference-lab.lei6393.com/#kv-19)
 
 数据专题 · 存储对象与二进制格式　/　传输
 
@@ -522,7 +522,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 - [`SharedIndexerKVCacheLayout`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L769)　ucm/integration/vllm/ucm_connector.py · L769
 - [`HostToDeviceAsync`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/shared/trans/stream.h#L64)　ucm/shared/trans/stream.h · L64
 
-### [PagedAttention](https://inference-lab.ucm.lei6393.com/#hbm)
+### [PagedAttention](https://inference-lab.lei6393.com/#hbm)
 
 推理原理 · PagedAttention　/　块表
 
@@ -530,7 +530,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`KVCacheManager`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_manager.py)　vllm/v1/core/kv_cache_manager.py
 
-### [Block Table](https://inference-lab.ucm.lei6393.com/#blockTable)
+### [Block Table](https://inference-lab.lei6393.com/#blockTable)
 
 推理原理 · PagedAttention　/　块表
 
@@ -538,7 +538,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`KVCacheManager.allocate_slots`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_manager.py)　vllm/v1/core/kv_cache_manager.py
 
-### [Slot Mapping](https://inference-lab.ucm.lei6393.com/#slot)
+### [Slot Mapping](https://inference-lab.lei6393.com/#slot)
 
 推理原理 · PagedAttention　/　块表
 
@@ -546,7 +546,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`GPUModelRunner`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/model_runner.py)　vllm/v1/worker/gpu/model_runner.py
 
-### [尾部碎片](https://inference-lab.ucm.lei6393.com/#fragment)
+### [尾部碎片](https://inference-lab.lei6393.com/#fragment)
 
 推理原理 · PagedAttention　/　块表
 
@@ -554,7 +554,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`BlockPool`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/block_pool.py)　vllm/v1/core/block_pool.py
 
-### [共享块与引用计数](https://inference-lab.ucm.lei6393.com/#share)
+### [共享块与引用计数](https://inference-lab.lei6393.com/#share)
 
 推理原理 · PagedAttention　/　块表
 
@@ -562,7 +562,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`BlockPool`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/block_pool.py)　vllm/v1/core/block_pool.py
 
-### [LRU 淘汰](https://inference-lab.ucm.lei6393.com/#lru)
+### [LRU 淘汰](https://inference-lab.lei6393.com/#lru)
 
 推理原理 · PagedAttention　/　块表
 
@@ -570,7 +570,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`BlockPool`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/block_pool.py)　vllm/v1/core/block_pool.py
 
-### [UCM Connector](https://inference-lab.ucm.lei6393.com/#connector)
+### [UCM Connector](https://inference-lab.lei6393.com/#connector)
 
 推理原理 · UCM 核心机制　/　传输
 
@@ -578,7 +578,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`UCMDirectConnector.build_connector_meta`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py)　ucm/integration/vllm/ucm_connector.py
 
-### [传输元数据](https://inference-lab.ucm.lei6393.com/#meta)
+### [传输元数据](https://inference-lab.lei6393.com/#meta)
 
 推理原理 · UCM 核心机制　/　传输
 
@@ -586,7 +586,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`UCMDirectConnector.update_state_after_alloc`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py)　ucm/integration/vllm/ucm_connector.py
 
-### [数据传输](https://inference-lab.ucm.lei6393.com/#transfer)
+### [数据传输](https://inference-lab.lei6393.com/#transfer)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -594,7 +594,7 @@ EngineCore 管理请求、决定本轮的工作，并接收执行结果。控制
 
 - [`UcmKVStoreBaseV1.load`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/ucmstore_v1.py)　ucm/store/ucmstore_v1.py
 
-### [Store 接口](https://inference-lab.ucm.lei6393.com/#store)
+### [Store 接口](https://inference-lab.lei6393.com/#store)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -602,7 +602,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`UcmKVStoreBaseV1.wait`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/ucmstore_v1.py)　ucm/store/ucmstore_v1.py
 
-### [Pipeline](https://inference-lab.ucm.lei6393.com/#pipeline)
+### [Pipeline](https://inference-lab.lei6393.com/#pipeline)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -610,7 +610,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`UcmPipelineStore`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/pipeline/connector.py)　ucm/store/pipeline/connector.py
 
-### [Cache 与主机 DRAM](https://inference-lab.ucm.lei6393.com/#dram)
+### [Cache 与主机 DRAM](https://inference-lab.lei6393.com/#dram)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -618,7 +618,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`LoadQ`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/cache/v2/load_queue.h)　ucm/store/cache/v2/load_queue.h
 
-### [Posix 与异步 I/O](https://inference-lab.ucm.lei6393.com/#ssd)
+### [Posix 与异步 I/O](https://inference-lab.lei6393.com/#ssd)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -626,7 +626,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`AioImpl.SubmitIo`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/aio_impl.cc)　ucm/store/posix/cc/aio_impl.cc
 
-### [3FS](https://inference-lab.ucm.lei6393.com/#3fs)
+### [3FS](https://inference-lab.lei6393.com/#3fs)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -634,7 +634,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`Ds3fsStore`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/ds3fs/cc/ds3fs_store.h)　ucm/store/ds3fs/cc/ds3fs_store.h
 
-### [Mooncake](https://inference-lab.ucm.lei6393.com/#moon)
+### [Mooncake](https://inference-lab.lei6393.com/#moon)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -642,7 +642,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`UcmMooncakeStore`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/mooncakestore/mooncake_connector.py)　ucm/store/mooncakestore/mooncake_connector.py
 
-### [预取提示](https://inference-lab.ucm.lei6393.com/#prefetch)
+### [预取提示](https://inference-lab.lei6393.com/#prefetch)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -650,7 +650,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`UcmKVStoreBaseV1.prefetch`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/ucmstore_v1.py)　ucm/store/ucmstore_v1.py
 
-### [KV 存储压缩](https://inference-lab.ucm.lei6393.com/#compress)
+### [KV 存储压缩](https://inference-lab.lei6393.com/#compress)
 
 推理原理 · UCM 存储系统　/　传输
 
@@ -658,7 +658,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`Compressor`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/compress/cc/compressor.h)　ucm/store/compress/cc/compressor.h
 
-### [缓存回收](https://inference-lab.ucm.lei6393.com/#evict)
+### [缓存回收](https://inference-lab.lei6393.com/#evict)
 
 推理原理 · UCM 存储系统　/　块表
 
@@ -684,7 +684,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`UCMLayerWiseConnector.wait_for_layer_load`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3394)　ucm/integration/vllm/ucm_connector.py · L3394
 - [`_handle_completions`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/pd/toy_proxy_server.py#L235)　ucm/pd/toy_proxy_server.py · L235
 
-### [裸 KV 文件是否自带 shape、dtype 和层名？](https://inference-lab.ucm.lei6393.com/#kv-17)
+### [裸 KV 文件是否自带 shape、dtype 和层名？](https://inference-lab.lei6393.com/#kv-17)
 
 数据专题 · 存储对象与二进制格式　/　字节
 
@@ -696,7 +696,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`TransQueue::S2H`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/trans_queue.cc#L223)　ucm/store/posix/cc/trans_queue.cc · L223
 - [`CheckConfig`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/posix_store.cc#L200)　ucm/store/posix/cc/posix_store.cc · L200
 
-### [量化、模型压缩、存储编码各自改变哪层字节？](https://inference-lab.ucm.lei6393.com/#kv-20)
+### [量化、模型压缩、存储编码各自改变哪层字节？](https://inference-lab.lei6393.com/#kv-20)
 
 数据专题 · 存储对象与二进制格式　/　字节
 
@@ -706,7 +706,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`_cache_posix_pipeline_builder`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/pipeline/connector.py#L232)　ucm/store/pipeline/connector.py · L232
 - [`TunstallCompressBF16`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/compress/cc/compress_lib/tunstall_bf16.cc#L158)　ucm/store/compress/cc/compress_lib/tunstall_bf16.cc · L158
 
-### [一次 load 到底对应多少次 I/O？](https://inference-lab.ucm.lei6393.com/#kv-21)
+### [一次 load 到底对应多少次 I/O？](https://inference-lab.lei6393.com/#kv-21)
 
 数据专题 · I/O 拆分、聚合与并发　/　传输
 
@@ -717,7 +717,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`TransManager::Submit`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/trans_manager.cc#L60)　ucm/store/posix/cc/trans_manager.cc · L60
 - [`OnOpenCallback`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/io_engine_aio.h#L189)　ucm/store/posix/cc/io_engine_aio.h · L189
 
-### [Gather / Scatter 在哪一层把离散地址拼成连续缓冲？](https://inference-lab.ucm.lei6393.com/#kv-22)
+### [Gather / Scatter 在哪一层把离散地址拼成连续缓冲？](https://inference-lab.lei6393.com/#kv-22)
 
 数据专题 · I/O 拆分、聚合与并发　/　传输
 
@@ -727,7 +727,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`HostToDeviceAsync`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/shared/trans/stream.h#L64)　ucm/shared/trans/stream.h · L64
 - [`AscendSdmaDirectStream::DeviceToHostAsync`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/shared/trans/ascend/sdma_direct/ascend_sdma_direct_stream.cc#L103)　ucm/shared/trans/ascend/sdma_direct/ascend_sdma_direct_stream.cc · L103
 
-### [为什么两个请求都等缓存，后端却只需要一个读取者？](https://inference-lab.ucm.lei6393.com/#kv-23)
+### [为什么两个请求都等缓存，后端却只需要一个读取者？](https://inference-lab.lei6393.com/#kv-23)
 
 数据专题 · I/O 拆分、聚合与并发　/　传输
 
@@ -737,7 +737,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`SubmitBackendLoad`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/cache/v2/load_queue.h#L256)　ucm/store/cache/v2/load_queue.h · L256
 - [`WaitShardReady`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/cache/v2/load_queue.h#L472)　ucm/store/cache/v2/load_queue.h · L472
 
-### [AIO 与 psync 的提交及完成粒度有什么不同？](https://inference-lab.ucm.lei6393.com/#kv-24)
+### [AIO 与 psync 的提交及完成粒度有什么不同？](https://inference-lab.lei6393.com/#kv-24)
 
 数据专题 · I/O 拆分、聚合与并发　/　传输
 
@@ -749,7 +749,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`OnIoCallback`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/io_engine_aio.h#L130)　ucm/store/posix/cc/io_engine_aio.h · L130
 - [`AioImpl::SubmitIo`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/aio_impl.cc#L406)　ucm/store/posix/cc/aio_impl.cc · L406
 
-### [读带宽相同，I/O 粒度怎样改变尾延迟？](https://inference-lab.ucm.lei6393.com/#kv-25)
+### [读带宽相同，I/O 粒度怎样改变尾延迟？](https://inference-lab.lei6393.com/#kv-25)
 
 数据专题 · I/O 拆分、聚合与并发　/　传输
 
@@ -759,7 +759,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`UCMLayerWiseConnector._record_layerwise_load_duration`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3225)　ucm/integration/vllm/ucm_connector.py · L3225
 - [`UCMLayerWiseConnector.wait_for_layer_load`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3394)　ucm/integration/vllm/ucm_connector.py · L3394
 
-### [一个 shard 失败，重算范围为什么可能远大于它？](https://inference-lab.ucm.lei6393.com/#kv-27)
+### [一个 shard 失败，重算范围为什么可能远大于它？](https://inference-lab.lei6393.com/#kv-27)
 
 数据专题 · 一致性、恢复与证据　/　传输
 
@@ -769,7 +769,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`UCMDirectConnector._poll_pending_load_tasks`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3129)　ucm/integration/vllm/ucm_connector.py · L3129
 - [`UCMLayerWiseConnector.wait_for_layer_load`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3394)　ucm/integration/vllm/ucm_connector.py · L3394
 
-### [多个后端的成功次数是否等于唯一块数？](https://inference-lab.ucm.lei6393.com/#kv-29)
+### [多个后端的成功次数是否等于唯一块数？](https://inference-lab.lei6393.com/#kv-29)
 
 数据专题 · 一致性、恢复与证据　/　传输
 
@@ -779,7 +779,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 - [`TransManager::TryNextBackend`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/trans_manager.cc#L110)　ucm/store/posix/cc/trans_manager.cc · L110
 - [`BackendManager::ShouldRetry`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/backend_manager.cc#L371)　ucm/store/posix/cc/backend_manager.cc · L371
 
-### [Direct 异步加载](https://inference-lab.ucm.lei6393.com/#direct)
+### [Direct 异步加载](https://inference-lab.lei6393.com/#direct)
 
 推理原理 · UCM 核心机制　/　传输
 
@@ -787,7 +787,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`UCMDirectConnector.start_load_kv`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py)　ucm/integration/vllm/ucm_connector.py
 
-### [Layerwise 逐层传输](https://inference-lab.ucm.lei6393.com/#layerwise)
+### [Layerwise 逐层传输](https://inference-lab.lei6393.com/#layerwise)
 
 推理原理 · UCM 核心机制　/　传输
 
@@ -795,7 +795,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`UCMLayerWiseConnector.wait_for_layer_load`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py)　ucm/integration/vllm/ucm_connector.py
 
-### [加载失败](https://inference-lab.ucm.lei6393.com/#failure)
+### [加载失败](https://inference-lab.lei6393.com/#failure)
 
 推理原理 · UCM 核心机制　/　传输
 
@@ -803,7 +803,7 @@ Store 以块标识和目的地址接收传输请求，通过任务句柄查询�
 
 - [`UCMDirectConnector._poll_pending_load_tasks`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py)　ucm/integration/vllm/ucm_connector.py
 
-### [P/D 分离](https://inference-lab.ucm.lei6393.com/#pd)
+### [P/D 分离](https://inference-lab.lei6393.com/#pd)
 
 推理原理 · 分布式推理　/　集群
 
@@ -811,7 +811,7 @@ P 计算提示词，D 持续生成。外部前缀复用减少 P 端重算，P �
 
 - [`_handle_completions`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/pd/toy_proxy_server.py)　ucm/pd/toy_proxy_server.py
 
-### [E/P/D 分离](https://inference-lab.ucm.lei6393.com/#epd)
+### [E/P/D 分离](https://inference-lab.lei6393.com/#epd)
 
 推理原理 · 分布式推理　/　集群
 
@@ -819,7 +819,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`UCMECConnector`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_ec_connector.py)　ucm/integration/vllm/ucm_ec_connector.py
 
-### [多模态 Encoder Cache](https://inference-lab.ucm.lei6393.com/#ec)
+### [多模态 Encoder Cache](https://inference-lab.lei6393.com/#ec)
 
 推理原理 · 高级缓存与稀疏计算　/　集群
 
@@ -827,7 +827,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`UCMECConnector`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_ec_connector.py)　ucm/integration/vllm/ucm_ec_connector.py
 
-### [接收已完成，为什么仍需重算？](https://inference-lab.ucm.lei6393.com/#rollback)
+### [接收已完成，为什么仍需重算？](https://inference-lab.lei6393.com/#rollback)
 
 工程案例 · 工程案例　/　传输
 
@@ -837,7 +837,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 - [`UCMDirectConnector._poll_pending_load_tasks`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3129)　ucm/integration/vllm/ucm_connector.py · L3129
 - [`Scheduler._update_waiting_for_remote_kv`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/sched/scheduler.py#L3625)　vllm/v1/core/sched/scheduler.py · L3625
 
-### [总读取时间相同，前向为何更晚结束？](https://inference-lab.ucm.lei6393.com/#critical)
+### [总读取时间相同，前向为何更晚结束？](https://inference-lab.lei6393.com/#critical)
 
 工程案例 · 工程案例　/　传输
 
@@ -859,7 +859,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 - [`GatherShards`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/cache/v2/dump_queue.h#L223)　ucm/store/cache/v2/dump_queue.h · L223
 - [`MarkDone`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/block_tracker.h#L75)　ucm/store/posix/cc/block_tracker.h · L75
 
-### [Embedding](https://inference-lab.ucm.lei6393.com/#embed)
+### [Embedding](https://inference-lab.lei6393.com/#embed)
 
 推理原理 · 大模型推理基础　/　张量
 
@@ -867,7 +867,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`VocabParallelEmbedding`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/layers/vocab_parallel_embedding.py)　vllm/model_executor/layers/vocab_parallel_embedding.py
 
-### [Transformer](https://inference-lab.ucm.lei6393.com/#model)
+### [Transformer](https://inference-lab.lei6393.com/#model)
 
 推理原理 · 大模型推理基础　/　张量
 
@@ -875,7 +875,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`LlamaDecoderLayer.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [FFN](https://inference-lab.ucm.lei6393.com/#ffn)
+### [FFN](https://inference-lab.lei6393.com/#ffn)
 
 推理原理 · 大模型推理基础　/　张量
 
@@ -883,7 +883,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`LlamaMLP.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [残差连接](https://inference-lab.ucm.lei6393.com/#residual)
+### [残差连接](https://inference-lab.lei6393.com/#residual)
 
 推理原理 · 大模型推理基础　/　张量
 
@@ -891,7 +891,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`LlamaDecoderLayer.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [RMSNorm 归一化](https://inference-lab.ucm.lei6393.com/#norm)
+### [RMSNorm 归一化](https://inference-lab.lei6393.com/#norm)
 
 推理原理 · 大模型推理基础　/　张量
 
@@ -899,7 +899,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`RMSNorm`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/layers/layernorm.py)　vllm/model_executor/layers/layernorm.py
 
-### [Prefill](https://inference-lab.ucm.lei6393.com/#prefill)
+### [Prefill](https://inference-lab.lei6393.com/#prefill)
 
 推理原理 · 大模型推理基础　/　张量
 
@@ -907,7 +907,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`GPUModelRunner`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/model_runner.py)　vllm/v1/worker/gpu/model_runner.py
 
-### [QKV 与点积](https://inference-lab.ucm.lei6393.com/#attention)
+### [QKV 与点积](https://inference-lab.lei6393.com/#attention)
 
 推理原理 · Attention 与 KV Cache　/　Attention
 
@@ -915,7 +915,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`LlamaAttention.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [RoPE](https://inference-lab.ucm.lei6393.com/#rope)
+### [RoPE](https://inference-lab.lei6393.com/#rope)
 
 推理原理 · Attention 与 KV Cache　/　Attention
 
@@ -923,7 +923,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`RotaryEmbedding`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/layers/rotary_embedding/base.py)　vllm/model_executor/layers/rotary_embedding/base.py
 
-### [因果 Mask](https://inference-lab.ucm.lei6393.com/#mask)
+### [因果 Mask](https://inference-lab.lei6393.com/#mask)
 
 推理原理 · Attention 与 KV Cache　/　Attention
 
@@ -931,7 +931,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`LlamaAttention.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [Softmax](https://inference-lab.ucm.lei6393.com/#softmax)
+### [Softmax](https://inference-lab.lei6393.com/#softmax)
 
 推理原理 · Attention 与 KV Cache　/　Attention
 
@@ -939,7 +939,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`LlamaAttention.forward`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/llama.py)　vllm/model_executor/models/llama.py
 
-### [滑动窗口 SWA](https://inference-lab.ucm.lei6393.com/#swa)
+### [滑动窗口 SWA](https://inference-lab.lei6393.com/#swa)
 
 推理原理 · Attention 与 KV Cache　/　Attention
 
@@ -947,7 +947,7 @@ E 单独执行媒体编码，P 取得编码特征并生成 KV，再把 KV 交给
 
 - [`SlidingWindowSpec`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/kv_cache_interface.py)　vllm/v1/kv_cache_interface.py
 
-### [Worker 与 Model Runner](https://inference-lab.ucm.lei6393.com/#worker)
+### [Worker 与 Model Runner](https://inference-lab.lei6393.com/#worker)
 
 推理原理 · vLLM 调度机制　/　服务器
 
@@ -955,7 +955,7 @@ Worker 持有设备缓冲区。Model Runner 准备输入并执行模型，数据
 
 - [`GPUModelRunner`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/model_runner.py)　vllm/v1/worker/gpu/model_runner.py
 
-### [FlashAttention](https://inference-lab.ucm.lei6393.com/#flash)
+### [FlashAttention](https://inference-lab.lei6393.com/#flash)
 
 推理原理 · 执行与生成优化　/　Attention
 
@@ -963,7 +963,7 @@ Worker 持有设备缓冲区。Model Runner 准备输入并执行模型，数据
 
 - [`FlashAttentionBackend`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/attention/backends/flash_attn.py)　vllm/v1/attention/backends/flash_attn.py
 
-### [Online Softmax](https://inference-lab.ucm.lei6393.com/#online)
+### [Online Softmax](https://inference-lab.lei6393.com/#online)
 
 推理原理 · 执行与生成优化　/　Attention
 
@@ -971,7 +971,7 @@ Worker 持有设备缓冲区。Model Runner 准备输入并执行模型，数据
 
 - [`FlashAttentionBackend`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/attention/backends/flash_attn.py)　vllm/v1/attention/backends/flash_attn.py
 
-### [算子融合](https://inference-lab.ucm.lei6393.com/#fusion)
+### [算子融合](https://inference-lab.lei6393.com/#fusion)
 
 推理原理 · 执行与生成优化　/　张量
 
@@ -979,7 +979,7 @@ Worker 持有设备缓冲区。Model Runner 准备输入并执行模型，数据
 
 - [`VllmBackend`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/compilation/backends.py)　vllm/compilation/backends.py
 
-### [CUDA Graph](https://inference-lab.ucm.lei6393.com/#cuda)
+### [CUDA Graph](https://inference-lab.lei6393.com/#cuda)
 
 推理原理 · 执行与生成优化　/　张量
 
@@ -987,7 +987,7 @@ Worker 持有设备缓冲区。Model Runner 准备输入并执行模型，数据
 
 - [`CUDAGraphWrapper`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/compilation/cuda_graph.py)　vllm/compilation/cuda_graph.py
 
-### [ACL Graph](https://inference-lab.ucm.lei6393.com/#acl)
+### [ACL Graph](https://inference-lab.lei6393.com/#acl)
 
 推理原理 · 执行与生成优化　/　张量
 
@@ -995,7 +995,7 @@ Ascend 执行图也依赖形状与执行路径。比较图回放节省的主机�
 
 - [`ACLGraphWrapper`](https://github.com/vllm-project/vllm-ascend/blob/65e344f91eda8a08fc2a9a9fc4c1e694c5f8ffb5/vllm_ascend/compilation/acl_graph.py)　vllm_ascend/compilation/acl_graph.py
 
-### [权重与 KV 量化](https://inference-lab.ucm.lei6393.com/#quant)
+### [权重与 KV 量化](https://inference-lab.lei6393.com/#quant)
 
 推理原理 · 执行与生成优化　/　张量
 
@@ -1003,7 +1003,7 @@ Ascend 执行图也依赖形状与执行路径。比较图回放节省的主机�
 
 - [`Fp8Config`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/layers/quantization/fp8.py)　vllm/model_executor/layers/quantization/fp8.py
 
-### [LoRA](https://inference-lab.ucm.lei6393.com/#lora)
+### [LoRA](https://inference-lab.lei6393.com/#lora)
 
 推理原理 · 执行与生成优化　/　张量
 
@@ -1011,7 +1011,7 @@ Ascend 执行图也依赖形状与执行路径。比较图回放节省的主机�
 
 - [`LoRALayerWeights`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/lora/lora_weights.py)　vllm/lora/lora_weights.py
 
-### [TP 张量并行](https://inference-lab.ucm.lei6393.com/#tp)
+### [TP 张量并行](https://inference-lab.lei6393.com/#tp)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1019,7 +1019,7 @@ Ascend 执行图也依赖形状与执行路径。比较图回放节省的主机�
 
 - [`initialize_model_parallel`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/distributed/parallel_state.py)　vllm/distributed/parallel_state.py
 
-### [PP 流水线并行](https://inference-lab.ucm.lei6393.com/#pp)
+### [PP 流水线并行](https://inference-lab.lei6393.com/#pp)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1027,7 +1027,7 @@ Ascend 执行图也依赖形状与执行路径。比较图回放节省的主机�
 
 - [`initialize_model_parallel`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/distributed/parallel_state.py)　vllm/distributed/parallel_state.py
 
-### [DP 数据并行](https://inference-lab.ucm.lei6393.com/#dp)
+### [DP 数据并行](https://inference-lab.lei6393.com/#dp)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1035,7 +1035,7 @@ Ascend 执行图也依赖形状与执行路径。比较图回放节省的主机�
 
 - [`initialize_model_parallel`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/distributed/parallel_state.py)　vllm/distributed/parallel_state.py
 
-### [EP 专家并行](https://inference-lab.ucm.lei6393.com/#ep)
+### [EP 专家并行](https://inference-lab.lei6393.com/#ep)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1043,7 +1043,7 @@ Ascend 执行图也依赖形状与执行路径。比较图回放节省的主机�
 
 - [`DeepseekV2MoE`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/deepseek_v2.py)　vllm/model_executor/models/deepseek_v2.py
 
-### [PCP 上下文并行](https://inference-lab.ucm.lei6393.com/#pcp)
+### [PCP 上下文并行](https://inference-lab.lei6393.com/#pcp)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1051,7 +1051,7 @@ Prefill 时将长序列按位置分摊。各分片仍需取得注意力依赖的
 
 - [`initialize_model_parallel`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/distributed/parallel_state.py)　vllm/distributed/parallel_state.py
 
-### [DCP 上下文并行](https://inference-lab.ucm.lei6393.com/#dcp)
+### [DCP 上下文并行](https://inference-lab.lei6393.com/#dcp)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1059,7 +1059,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`initialize_model_parallel`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/distributed/parallel_state.py)　vllm/distributed/parallel_state.py
 
-### [MoE 路由](https://inference-lab.ucm.lei6393.com/#moe)
+### [MoE 路由](https://inference-lab.lei6393.com/#moe)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1067,7 +1067,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`DeepseekV2MoE`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/models/deepseek_v2.py)　vllm/model_executor/models/deepseek_v2.py
 
-### [集合通信](https://inference-lab.ucm.lei6393.com/#collective)
+### [集合通信](https://inference-lab.lei6393.com/#collective)
 
 推理原理 · 分布式推理　/　集群
 
@@ -1075,7 +1075,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`tensor_model_parallel_all_reduce`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/distributed/communication_op.py)　vllm/distributed/communication_op.py
 
-### [ESA](https://inference-lab.ucm.lei6393.com/#esa)
+### [ESA](https://inference-lab.lei6393.com/#esa)
 
 推理原理 · 高级缓存与稀疏计算　/　Attention
 
@@ -1083,7 +1083,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`ESA`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/sparse/esa/esa.py)　ucm/sparse/esa/esa.py
 
-### [GSA](https://inference-lab.ucm.lei6393.com/#gsa)
+### [GSA](https://inference-lab.lei6393.com/#gsa)
 
 推理原理 · 高级缓存与稀疏计算　/　Attention
 
@@ -1091,7 +1091,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`GSAOnDevice`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/sparse/gsa_on_device/gsa_on_device.py)　ucm/sparse/gsa_on_device/gsa_on_device.py
 
-### [KVStar](https://inference-lab.ucm.lei6393.com/#kvstar)
+### [KVStar](https://inference-lab.lei6393.com/#kvstar)
 
 推理原理 · 高级缓存与稀疏计算　/　Attention
 
@@ -1099,7 +1099,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`KVStarMultiStep`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/sparse/kvstar/multistep.py)　ucm/sparse/kvstar/multistep.py
 
-### [CacheBlend](https://inference-lab.ucm.lei6393.com/#blend)
+### [CacheBlend](https://inference-lab.lei6393.com/#blend)
 
 推理原理 · 高级缓存与稀疏计算　/　Attention
 
@@ -1107,7 +1107,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`UCMBlendConnector`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/blend_connector.py)　ucm/integration/vllm/blend_connector.py
 
-### [选择性重计算](https://inference-lab.ucm.lei6393.com/#recompute)
+### [选择性重计算](https://inference-lab.lei6393.com/#recompute)
 
 推理原理 · 高级缓存与稀疏计算　/　Attention
 
@@ -1123,7 +1123,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 - [`GPUModelRunner.sample_tokens`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/model_runner.py#L2216)　vllm/v1/worker/gpu/model_runner.py · L2216
 - [`OutputProcessor.process_outputs`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/engine/output_processor.py#L731)　vllm/v1/engine/output_processor.py · L731
 
-### [Logits](https://inference-lab.ucm.lei6393.com/#logits)
+### [Logits](https://inference-lab.lei6393.com/#logits)
 
 推理原理 · 大模型推理基础　/　Attention
 
@@ -1131,7 +1131,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`ParallelLMHead`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/model_executor/layers/vocab_parallel_embedding.py)　vllm/model_executor/layers/vocab_parallel_embedding.py
 
-### [Sampling](https://inference-lab.ucm.lei6393.com/#sampling)
+### [Sampling](https://inference-lab.lei6393.com/#sampling)
 
 推理原理 · 大模型推理基础　/　Attention
 
@@ -1139,7 +1139,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`Sampler`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/sample/sampler.py)　vllm/v1/worker/gpu/sample/sampler.py
 
-### [TTFT 首 token 延迟](https://inference-lab.ucm.lei6393.com/#ttft)
+### [TTFT 首 token 延迟](https://inference-lab.lei6393.com/#ttft)
 
 推理原理 · 性能分析　/　引擎
 
@@ -1158,7 +1158,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 - [`GPUModelRunner.sample_tokens`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/model_runner.py#L2216)　vllm/v1/worker/gpu/model_runner.py · L2216
 - [`OutputProcessor.process_outputs`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/engine/output_processor.py#L731)　vllm/v1/engine/output_processor.py · L731
 
-### [Decode](https://inference-lab.ucm.lei6393.com/#decode)
+### [Decode](https://inference-lab.lei6393.com/#decode)
 
 推理原理 · 大模型推理基础　/　Attention
 
@@ -1166,7 +1166,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`GPUModelRunner`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/model_runner.py)　vllm/v1/worker/gpu/model_runner.py
 
-### [投机解码](https://inference-lab.ucm.lei6393.com/#spec)
+### [投机解码](https://inference-lab.lei6393.com/#spec)
 
 推理原理 · 执行与生成优化　/　Attention
 
@@ -1174,7 +1174,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`RejectionSampler`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/spec_decode/rejection_sampler.py)　vllm/v1/worker/gpu/spec_decode/rejection_sampler.py
 
-### [MTP](https://inference-lab.ucm.lei6393.com/#mtp)
+### [MTP](https://inference-lab.lei6393.com/#mtp)
 
 推理原理 · 执行与生成优化　/　Attention
 
@@ -1182,7 +1182,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`RejectionSampler`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/worker/gpu/spec_decode/rejection_sampler.py)　vllm/v1/worker/gpu/spec_decode/rejection_sampler.py
 
-### [EAGLE](https://inference-lab.ucm.lei6393.com/#eagle)
+### [EAGLE](https://inference-lab.lei6393.com/#eagle)
 
 推理原理 · 执行与生成优化　/　Attention
 
@@ -1203,7 +1203,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 - [`KVCacheManager.free`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/kv_cache_manager.py#L650)　vllm/v1/core/kv_cache_manager.py · L650
 - [`BlockPool.free_blocks`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/core/block_pool.py#L798)　vllm/v1/core/block_pool.py · L798
 
-### [落盘了 31 / 32 个 shard，为什么还查不到？](https://inference-lab.ucm.lei6393.com/#kv-26)
+### [落盘了 31 / 32 个 shard，为什么还查不到？](https://inference-lab.lei6393.com/#kv-26)
 
 数据专题 · 一致性、恢复与证据　/　传输
 
@@ -1213,7 +1213,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 - [`Commit`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/block_operator.h#L201)　ucm/store/posix/cc/block_operator.h · L201
 - [`SpaceLayout::ActivatedFilePath`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/space_layout.cc#L101)　ucm/store/posix/cc/space_layout.cc · L101
 
-### [怎样证明一次外部命中确实减少了计算？](https://inference-lab.ucm.lei6393.com/#kv-30)
+### [怎样证明一次外部命中确实减少了计算？](https://inference-lab.lei6393.com/#kv-30)
 
 数据专题 · 一致性、恢复与证据　/　引擎
 
@@ -1227,7 +1227,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 - [`Dispatch`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/store/posix/cc/io_engine_aio.h#L272)　ucm/store/posix/cc/io_engine_aio.h · L272
 - [`UCMDirectConnector._poll_pending_load_tasks`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py#L3129)　ucm/integration/vllm/ucm_connector.py · L3129
 
-### [异步保存与释放](https://inference-lab.ucm.lei6393.com/#save)
+### [异步保存与释放](https://inference-lab.lei6393.com/#save)
 
 推理原理 · UCM 核心机制　/　传输
 
@@ -1235,7 +1235,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`UCMDirectConnector.get_finished`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py)　ucm/integration/vllm/ucm_connector.py
 
-### [TPOT](https://inference-lab.ucm.lei6393.com/#tpot)
+### [TPOT](https://inference-lab.lei6393.com/#tpot)
 
 推理原理 · 性能分析　/　引擎
 
@@ -1243,7 +1243,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`RequestStateStats`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/metrics/stats.py)　vllm/v1/metrics/stats.py
 
-### [ITL](https://inference-lab.ucm.lei6393.com/#itl)
+### [ITL](https://inference-lab.lei6393.com/#itl)
 
 推理原理 · 性能分析　/　引擎
 
@@ -1251,7 +1251,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`RequestStateStats`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/metrics/stats.py)　vllm/v1/metrics/stats.py
 
-### [吞吐量](https://inference-lab.ucm.lei6393.com/#throughput)
+### [吞吐量](https://inference-lab.lei6393.com/#throughput)
 
 推理原理 · 性能分析　/　引擎
 
@@ -1259,7 +1259,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`RequestStateStats`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/metrics/stats.py)　vllm/v1/metrics/stats.py
 
-### [Goodput](https://inference-lab.ucm.lei6393.com/#goodput)
+### [Goodput](https://inference-lab.lei6393.com/#goodput)
 
 推理原理 · 性能分析　/　引擎
 
@@ -1267,7 +1267,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`RequestStateStats`](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/v1/metrics/stats.py)　vllm/v1/metrics/stats.py
 
-### [缓存命中率](https://inference-lab.ucm.lei6393.com/#hit)
+### [缓存命中率](https://inference-lab.lei6393.com/#hit)
 
 推理原理 · 性能分析　/　引擎
 
@@ -1275,7 +1275,7 @@ Decode 时按上下文划分历史 KV，合并各分片的局部注意力结果�
 
 - [`UCMConnector.get_num_new_matched_tokens`](https://github.com/ModelEngine-Group/unified-cache-management/blob/463026843131695e189f953abd33fa657a0e5b0f/ucm/integration/vllm/ucm_connector.py)　ucm/integration/vllm/ucm_connector.py
 
-### [Roofline 与瓶颈](https://inference-lab.ucm.lei6393.com/#roof)
+### [Roofline 与瓶颈](https://inference-lab.lei6393.com/#roof)
 
 推理原理 · 性能分析　/　引擎
 
