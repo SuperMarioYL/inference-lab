@@ -29,6 +29,7 @@ export function selection(trace: RequestTrace, event: ExecutionEvent, target: Ta
     trace,
     event,
     target,
+    inputCenter: target.token,
     info,
     preview,
     tasks,

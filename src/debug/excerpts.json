@@ -1,0 +1,981 @@
+{
+  "revs": {
+    "ucm": "463026843131695e189f953abd33fa657a0e5b0f",
+    "vllm": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca"
+  },
+  "licenses": {
+    "ucm": "The MIT License\n\nCopyright (c) 2025 Huawei Technologies Co., Ltd. All rights reserved.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.",
+    "vllm": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n"
+  },
+  "snippets": {
+    "submitInput": {
+      "path": "vllm/v1/engine/async_llm.py",
+      "project": "vllm",
+      "symbol": "AsyncLLM.add_request",
+      "first": 543,
+      "last": 550,
+      "lines": [
+        "        queue = RequestOutputCollector(params.output_kind, request.request_id)",
+        "",
+        "        # Use cloned params that may have been updated in process_inputs()",
+        "        params = request.params",
+        "",
+        "        if is_pooling or params.n == 1:",
+        "            await self._add_request(request, prompt_text, None, 0, queue)",
+        "            return queue"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "enqueue": {
+      "path": "vllm/v1/engine/core.py",
+      "project": "vllm",
+      "symbol": "EngineCore.add_request",
+      "first": 602,
+      "last": 604,
+      "lines": [
+        "            )",
+        "",
+        "        self.scheduler.add_request(request)"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "queue": {
+      "path": "vllm/v1/core/sched/scheduler.py",
+      "project": "vllm",
+      "symbol": "Scheduler.schedule",
+      "first": 855,
+      "last": 864,
+      "lines": [
+        "            num_new_tokens = (",
+        "                request.num_tokens_with_spec",
+        "                + request.num_output_placeholders",
+        "                - request.num_computed_tokens",
+        "            )",
+        "            if 0 < long_prefill_token_threshold < num_new_tokens:",
+        "                num_new_tokens = long_prefill_token_threshold",
+        "            num_new_tokens = min(",
+        "                num_new_tokens, token_budget, input_budget - draft_slots",
+        "            )"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "apc": {
+      "path": "vllm/v1/core/kv_cache_manager.py",
+      "project": "vllm",
+      "symbol": "KVCacheManager.get_computed_blocks",
+      "first": 324,
+      "last": 329,
+      "lines": [
+        "        max_cache_hit_length = request.get_max_cache_hit_length(max_cache_hit_length)",
+        "        computed_blocks, num_new_computed_tokens, num_uncached = (",
+        "            self.coordinator.find_longest_cache_hit(",
+        "                request.block_hashes, max_cache_hit_length",
+        "            )",
+        "        )"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "credit": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMDirectConnector.get_num_new_matched_tokens",
+      "first": 2429,
+      "last": 2438,
+      "lines": [
+        "        total_hit_block_num = hbm_hit_block_num + external_hit_blocks",
+        "",
+        "        external_hit_tokens = external_hit_blocks * self.block_size",
+        "",
+        "        # Ensure vLLM recomputes enough tokens to avoid FULL cudagraph",
+        "        # (which skips layerwise hooks). To be removed when vLLM scheduler",
+        "        # handles this natively.",
+        "        num_total_hit_tokens = total_hit_block_num * self.block_size",
+        "        recompute_tokens = self._get_full_hit_recompute_tokens()",
+        "        actual_recompute_tokens = request.num_tokens - num_total_hit_tokens"
+      ],
+      "attribution": []
+    },
+    "allocate": {
+      "path": "vllm/v1/core/kv_cache_manager.py",
+      "project": "vllm",
+      "symbol": "KVCacheManager.allocate_slots",
+      "first": 625,
+      "last": 630,
+      "lines": [
+        "        new_blocks = self.coordinator.allocate_new_blocks(",
+        "            request.request_id,",
+        "            num_tokens_need_slot,",
+        "            num_tokens_main_model,",
+        "            num_encoder_tokens,",
+        "        )"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "direct": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMDirectConnector.update_state_after_alloc",
+      "first": 2492,
+      "last": 2501,
+      "lines": [
+        "        vllm_block_ids = block_ids_by_group[0]",
+        "        external_start = req_meta.hbm_hit_block_num",
+        "        num_external_blocks = math.ceil(num_external_tokens / self.block_size)",
+        "        external_end = external_start + num_external_blocks",
+        "        load_vllm_block_ids = list(vllm_block_ids[external_start:external_end])",
+        "        load_ucm_block_ids = list(",
+        "            req_meta.ucm_block_ids[",
+        "                external_start * self.cp_world_size : external_end * self.cp_world_size",
+        "            ]",
+        "        )"
+      ],
+      "attribution": []
+    },
+    "schedule": {
+      "path": "vllm/v1/core/sched/scheduler.py",
+      "project": "vllm",
+      "symbol": "Scheduler.schedule",
+      "first": 1583,
+      "last": 1588,
+      "lines": [
+        "                    # If loading async, allocate memory and put request",
+        "                    # into the WAITING_FOR_REMOTE_KV state.",
+        "                    request.status = RequestStatus.WAITING_FOR_REMOTE_KVS",
+        "                    # Set num_computed_tokens even though KVs are not yet loaded.",
+        "                    # request.num_computed_tokens will not be used anywhere until",
+        "                    # the request finished the KV transfer."
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "start": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMDirectConnector.start_load_kv",
+      "first": 2733,
+      "last": 2745,
+      "lines": [
+        "                total_ptrs = self.kv_cache_layout.extract_block_addrs(vllm_block_ids)",
+        "                total_ptrs = total_ptrs.reshape(total_ptrs.shape[0], -1)",
+        "                shard_indexs = [0] * len(ucm_block_ids)",
+        "                if request.load_async and getattr(",
+        "                    self._kv_cache_config, \"needs_kv_cache_zeroing\", False",
+        "                ):",
+        "                    event_handle = self._acquire_async_load_event()",
+        "                task = self._rank_consistency.submit_load(",
+        "                    self.store,",
+        "                    {request_id: ucm_block_ids},",
+        "                    store_block_ids,",
+        "                    shard_indexs,",
+        "                    total_ptrs,"
+      ],
+      "attribution": []
+    },
+    "load": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMDirectConnector._poll_pending_load_tasks",
+      "first": 3146,
+      "last": 3153,
+      "lines": [
+        "            pending_load_tasks.pop(request_id)",
+        "            if pending.event_handle:",
+        "                self._release_async_load_event(pending.event_handle)",
+        "            # Failed loads also report completion so vLLM can leave",
+        "            # WAITING_FOR_REMOTE_KVS and recompute or fail.",
+        "            finished_recving.add(request_id)",
+        "",
+        "        return finished_recving"
+      ],
+      "attribution": []
+    },
+    "resume": {
+      "path": "vllm/v1/core/sched/scheduler.py",
+      "project": "vllm",
+      "symbol": "Scheduler._update_waiting_for_remote_kv",
+      "first": 3646,
+      "last": 3650,
+      "lines": [
+        "            self.failed_recving_kv_req_ids.remove(request.request_id)",
+        "        else:",
+        "            # Now that the blocks are ready, actually cache them.",
+        "            # This will cache the blocks iff caching is enabled.",
+        "            self.kv_cache_manager.cache_blocks(request, request.num_computed_tokens)"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "invalid": {
+      "path": "vllm/v1/core/sched/scheduler.py",
+      "project": "vllm",
+      "symbol": "Scheduler._update_requests_with_invalid_blocks",
+      "first": 3782,
+      "last": 3793,
+      "lines": [
+        "            req_num_computed_tokens = (",
+        "                request.num_computed_tokens - num_scheduled_tokens.get(req_id, 0)",
+        "            )",
+        "",
+        "            req_num_computed_blocks = (",
+        "                req_num_computed_tokens + self.block_size - 1",
+        "            ) // self.block_size",
+        "            for idx, block_id in zip(range(req_num_computed_blocks), req_block_ids):",
+        "                if block_id not in invalid_block_ids:",
+        "                    continue",
+        "",
+        "                is_affected = True"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "preempt": {
+      "path": "vllm/v1/core/sched/scheduler.py",
+      "project": "vllm",
+      "symbol": "Scheduler._preempt_request",
+      "first": 1871,
+      "last": 1878,
+      "lines": [
+        "        self._free_request_blocks(request)",
+        "        self.encoder_cache_manager.free(request)",
+        "        self._pending_encoder_input_ids.pop(request.request_id, None)",
+        "        self._inflight_prefills.discard(request)",
+        "        request.status = RequestStatus.PREEMPTED",
+        "        request.num_computed_tokens = 0",
+        "        if request.spec_token_ids:",
+        "            request.spec_token_ids = []"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "layer": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMLayerWiseConnector.wait_for_layer_load",
+      "first": 3391,
+      "last": 3403,
+      "lines": [
+        "        metadata = self._get_connector_metadata()",
+        "        current_layer_id = self.layer_name_to_id[layer_name]",
+        "",
+        "        # Pop before wait so MTP / rollback paths that revisit the same layer_name",
+        "        # do not call store.wait() again on already-completed handles.",
+        "        layer_tasks = self.load_tasks.pop(current_layer_id, {})",
+        "        if not layer_tasks:",
+        "            # A repeated hook must not resubmit and replace next-layer tasks.",
+        "            return",
+        "        wait_start = time.perf_counter()",
+        "        for request_id, task in layer_tasks.items():",
+        "            try:",
+        "                self._rank_consistency.wait_load(task)"
+      ],
+      "attribution": []
+    },
+    "save": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMDirectConnector.wait_for_save",
+      "first": 2988,
+      "last": 2998,
+      "lines": [
+        "                total_ptrs = total_ptrs.reshape(total_ptrs.shape[0], -1)",
+        "                shard_indexs = [0] * len(total_ucm_block_ids)",
+        "                event_handle = self._get_event_handle()",
+        "                task = self._rank_consistency.submit_dump(",
+        "                    self.store,",
+        "                    block_ids_by_request,",
+        "                    total_ucm_block_ids,",
+        "                    shard_indexs,",
+        "                    total_ptrs,",
+        "                    event_handle,",
+        "                )"
+      ],
+      "attribution": []
+    },
+    "commit": {
+      "path": "ucm/store/posix/cc/block_operator.h",
+      "project": "ucm",
+      "symbol": "Commit",
+      "first": 201,
+      "last": 208,
+      "lines": [
+        "    void Commit(const CommitTask& task)",
+        "    {",
+        "        const auto& backend = (*backends_)[task.backendIndex];",
+        "        if (!task.success ||",
+        "            (task.ino != 0 && InoOf(layout_->ActivatedFilePath(backend, task.id)) == task.ino)) {",
+        "            layout_->CommitFile(backend, task.id, task.success);",
+        "        }",
+        "    }"
+      ],
+      "attribution": [
+        " * Copyright (c) 2025 Huawei Technologies Co., Ltd. All rights reserved.",
+        " * The above copyright notice and this permission notice shall be included in all"
+      ]
+    },
+    "finish": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMDirectConnector.request_finished",
+      "first": 3076,
+      "last": 3084,
+      "lines": [
+        "    def request_finished(",
+        "        self,",
+        "        request: \"Request\",",
+        "        block_ids: list[int],",
+        "    ) -> tuple[bool, dict[str, Any] | None]:",
+        "        if request.request_id in self._async_dump_req_ids:",
+        "            self._async_dump_req_ids.discard(request.request_id)",
+        "            return True, None",
+        "        return False, None"
+      ],
+      "attribution": []
+    },
+    "release": {
+      "path": "vllm/v1/core/kv_cache_manager.py",
+      "project": "vllm",
+      "symbol": "KVCacheManager.free",
+      "first": 650,
+      "last": 659,
+      "lines": [
+        "    def free(self, request: Request) -> None:",
+        "        \"\"\"Free the blocks allocated for the request.",
+        "        We free the blocks in reverse order so that the tail blocks are evicted",
+        "        first when caching is enabled.",
+        "",
+        "        Args:",
+        "            request: The request to free the blocks.",
+        "",
+        "        \"\"\"",
+        "        self.coordinator.free(request.request_id)"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "peerHandoff": {
+      "path": "vllm/distributed/kv_transfer/kv_connector/v1/mooncake/mooncake_connector.py",
+      "project": "vllm",
+      "symbol": "MooncakeConnector.start_load_kv",
+      "first": 950,
+      "last": 953,
+      "lines": [
+        "    def start_load_kv(self, forward_context: \"ForwardContext\", **kwargs) -> None:",
+        "        assert self.connector_worker is not None",
+        "        assert isinstance(self._connector_metadata, MooncakeConnectorMetadata)",
+        "        self.connector_worker.start_load_kv(self._connector_metadata)"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "sharedHandoff": {
+      "path": "ucm/pd/toy_proxy_server.py",
+      "project": "ucm",
+      "symbol": "_handle_completions",
+      "first": 248,
+      "last": 258,
+      "lines": [
+        "            # Step 1: Send request to prefiller (to trigger computation and cache KV)",
+        "            prefill_client_info = get_next_client(request.app, \"prefill\")",
+        "            prefill_req_data = req_data.copy()",
+        "            prefill_req_data[\"stream\"] = False",
+        "            prefill_req_data[\"max_tokens\"] = 1",
+        "            if \"stream_options\" in prefill_req_data:",
+        "                del prefill_req_data[\"stream_options\"]",
+        "",
+        "            response = await prefill_client_info[\"client\"].post(",
+        "                api, json=prefill_req_data, headers=headers",
+        "            )"
+      ],
+      "attribution": []
+    },
+    "runModel": {
+      "path": "vllm/v1/worker/gpu/model_runner.py",
+      "project": "vllm",
+      "symbol": "GPUModelRunner.execute_model",
+      "first": 1927,
+      "last": 1935,
+      "lines": [
+        "            block_tables, slot_mappings = self.prepare_attn(input_batch)",
+        "            # Mamba prefix-cache pre-copy: migrate recurrent state across block",
+        "            # boundaries before the forward. Runs only on real batches, and",
+        "            # before model_state.prepare_attn gathers num_accepted_tokens so the",
+        "            # boundary reset is visible to the attention metadata.",
+        "            self.model_state.preprocess_state(",
+        "                input_batch,",
+        "                block_tables,",
+        "                self.kv_cache_config,"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "sample": {
+      "path": "vllm/v1/worker/gpu/model_runner.py",
+      "project": "vllm",
+      "symbol": "GPUModelRunner.sample_tokens",
+      "first": 2267,
+      "last": 2275,
+      "lines": [
+        "        sampler_output, num_sampled, num_rejected = self.sample(",
+        "            hidden_states, input_batch, grammar_output",
+        "        )",
+        "",
+        "        if self.pp_handler is not None:",
+        "            # Broadcast to non-last PP ranks (handles spec decode multi-token).",
+        "            self.pp_handler.broadcast(",
+        "                sampler_output.sampled_token_ids,",
+        "                num_sampled,"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "output": {
+      "path": "vllm/v1/engine/output_processor.py",
+      "project": "vllm",
+      "symbol": "OutputProcessor.process_outputs",
+      "first": 780,
+      "last": 785,
+      "lines": [
+        "            )",
+        "",
+        "            new_token_ids = engine_core_output.new_token_ids",
+        "            pooling_output = engine_core_output.pooling_output",
+        "            finish_reason = engine_core_output.finish_reason",
+        "            stop_reason = engine_core_output.stop_reason"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "dispatch": {
+      "path": "ucm/integration/vllm/ucm_connector.py",
+      "project": "ucm",
+      "symbol": "UCMDirectConnector._generate_dispatch_meta",
+      "first": 2561,
+      "last": 2565,
+      "lines": [
+        "            dump_ucm_block_ids = ucm_block_ids[",
+        "                start_idx * self.cp_world_size : end_idx * self.cp_world_size",
+        "            ]",
+        "            dump_vllm_block_ids = req_meta.vllm_block_ids[start_idx:end_idx]",
+        "            req_meta.token_processed += new_tokens"
+      ],
+      "attribution": []
+    },
+    "slotMap": {
+      "path": "vllm/v1/worker/gpu/block_table.py",
+      "project": "vllm",
+      "symbol": "_compute_slot_mappings_kernel",
+      "first": 402,
+      "last": 409,
+      "lines": [
+        "        block_indices = tl.where(mapping_enabled, local_positions // kv_block_size, 0)",
+        "        block_offsets = local_positions % kv_block_size",
+        "        block_numbers = tl.load(",
+        "            block_table_ptr + req_state_idx * block_table_stride + block_indices,",
+        "            mask=is_local & is_real_req,",
+        "            other=0,",
+        "        )",
+        "        slot_ids = block_numbers * kv_block_size + block_offsets"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "embed": {
+      "path": "vllm/model_executor/models/llama.py",
+      "project": "vllm",
+      "symbol": "LlamaModel.forward",
+      "first": 413,
+      "last": 419,
+      "lines": [
+        "    ) -> torch.Tensor | IntermediateTensors | tuple[torch.Tensor, list[torch.Tensor]]:",
+        "        if get_pp_group().is_first_rank:",
+        "            if inputs_embeds is not None:",
+        "                hidden_states = inputs_embeds",
+        "            else:",
+        "                hidden_states = self.embed_input_ids(input_ids)",
+        "            residual = None"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "norm": {
+      "path": "vllm/model_executor/models/llama.py",
+      "project": "vllm",
+      "symbol": "LlamaDecoderLayer.forward",
+      "first": 320,
+      "last": 325,
+      "lines": [
+        "        if residual is None:",
+        "            residual = hidden_states",
+        "            hidden_states = self.input_layernorm(hidden_states)",
+        "        else:",
+        "            hidden_states, residual = self.input_layernorm(hidden_states, residual)",
+        "        hidden_states = self.self_attn(positions=positions, hidden_states=hidden_states)"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "qkv": {
+      "path": "vllm/model_executor/models/llama.py",
+      "project": "vllm",
+      "symbol": "LlamaAttention.forward",
+      "first": 229,
+      "last": 234,
+      "lines": [
+        "        qkv, _ = self.qkv_proj(hidden_states)",
+        "        q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)",
+        "        q, k = self.rotary_emb(positions, q, k)",
+        "        attn_output = self.attn(q, k, v)",
+        "        output, _ = self.o_proj(attn_output)",
+        "        return output"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "residual": {
+      "path": "vllm/model_executor/models/llama.py",
+      "project": "vllm",
+      "symbol": "LlamaDecoderLayer.forward",
+      "first": 325,
+      "last": 330,
+      "lines": [
+        "        hidden_states = self.self_attn(positions=positions, hidden_states=hidden_states)",
+        "",
+        "        # Fully Connected",
+        "        hidden_states, residual = self.post_attention_layernorm(hidden_states, residual)",
+        "        hidden_states = self.mlp(hidden_states)",
+        "        return hidden_states, residual"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "ffn": {
+      "path": "vllm/model_executor/models/llama.py",
+      "project": "vllm",
+      "symbol": "LlamaMLP.forward",
+      "first": 118,
+      "last": 122,
+      "lines": [
+        "    def forward(self, x):",
+        "        x, _ = self.gate_up_proj(x)",
+        "        x = maybe_fused_act_quant(self.act_fn, x, self.down_proj)",
+        "        x, _ = self.down_proj(x)",
+        "        return x"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "vocab": {
+      "path": "vllm/model_executor/models/llama.py",
+      "project": "vllm",
+      "symbol": "LlamaForCausalLM.compute_logits",
+      "first": 546,
+      "last": 551,
+      "lines": [
+        "    def compute_logits(",
+        "        self,",
+        "        hidden_states: torch.Tensor,",
+        "    ) -> torch.Tensor | None:",
+        "        logits = self.logits_processor(self.lm_head, hidden_states)",
+        "        return logits"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "cacheWrite": {
+      "path": "vllm/v1/attention/backends/flash_attn.py",
+      "project": "vllm",
+      "symbol": "FlashAttentionImpl.do_kv_cache_update",
+      "first": 1490,
+      "last": 1499,
+      "lines": [
+        "        reshape_and_cache_flash(",
+        "            key,",
+        "            value,",
+        "            key_cache,",
+        "            value_cache,",
+        "            slot_mapping,",
+        "            self.kv_cache_dtype,",
+        "            layer._k_scale,",
+        "            layer._v_scale,",
+        "        )"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "attention": {
+      "path": "vllm/v1/attention/backends/flash_attn.py",
+      "project": "vllm",
+      "symbol": "FlashAttentionImpl.forward",
+      "first": 1437,
+      "last": 1450,
+      "lines": [
+        "            _FA4_DENSE_ATTENTION_KERNEL(",
+        "                q=query[:num_actual_tokens],",
+        "                k=key_cache,",
+        "                v=value_cache,",
+        "                out=output[:num_actual_tokens],",
+        "                cu_seqlens_q=cu_seqlens_q,",
+        "                max_seqlen_q=max_seqlen_q,",
+        "                seqused_k=seqused_k,",
+        "                max_seqlen_k=max_seqlen_k,",
+        "                softmax_scale=self.scale,",
+        "                causal=causal,",
+        "                alibi_slopes=self.alibi_slopes,",
+        "                window_size=sliding_window_size,",
+        "                block_table=block_table,"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "tpReduce": {
+      "path": "vllm/model_executor/layers/linear.py",
+      "project": "vllm",
+      "symbol": "RowParallelLinear.forward",
+      "first": 1849,
+      "last": 1854,
+      "lines": [
+        "",
+        "        if self.reduce_results and self.tp_size > 1:",
+        "            output = tensor_model_parallel_all_reduce(output_parallel)",
+        "        else:",
+        "            output = output_parallel",
+        ""
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "compress": {
+      "path": "vllm/model_executor/models/deepseek_v2.py",
+      "project": "vllm",
+      "symbol": "DeepseekV2Attention.forward",
+      "first": 605,
+      "last": 620,
+      "lines": [
+        "        q_nope, q_pe = q.split([self.qk_nope_head_dim, self.qk_rope_head_dim], dim=-1)",
+        "        latent_cache = self.kv_a_proj_with_mqa(hidden_states)[0]",
+        "        kv_a, _ = latent_cache.split([self.kv_lora_rank, self.qk_rope_head_dim], dim=-1)",
+        "        latent_cache = latent_cache.unsqueeze(1)",
+        "        kv_a = self.kv_a_layernorm(kv_a)",
+        "        kv = self.kv_b_proj(kv_a)[0]",
+        "        kv = kv.view(-1, self.num_local_heads, self.qk_nope_head_dim + self.v_head_dim)",
+        "        k_nope, v = kv.split([self.qk_nope_head_dim, self.v_head_dim], dim=-1)",
+        "        k_pe = latent_cache[:, :, self.kv_lora_rank :]",
+        "",
+        "        q_pe, k_pe = self.rotary_emb(positions, q_pe, k_pe)",
+        "",
+        "        q[..., self.qk_nope_head_dim :] = q_pe",
+        "        k = torch.empty_like(q)",
+        "        k[..., : self.qk_nope_head_dim] = k_nope",
+        "        k[..., self.qk_nope_head_dim :] = k_pe"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2023 DeepSeek-AI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "indexer": {
+      "path": "vllm/model_executor/models/deepseek_v2.py",
+      "project": "vllm",
+      "symbol": "Indexer.forward",
+      "first": 835,
+      "last": 854,
+      "lines": [
+        "            # `rotary_emb` is shape-preserving; `q_pe` is already",
+        "            # [num_tokens, n_head, rope_dim].",
+        "            q = torch.cat([q_pe, q_nope], dim=-1)",
+        "            # `k_pe` is [num_tokens, rope_dim] (MQA).",
+        "            k = torch.cat([k_pe, k_nope], dim=-1)",
+        "",
+        "        # we only quant q here since k quant is fused with cache insertion",
+        "        q = q.view(-1, self.head_dim)",
+        "        q_fp8, q_scale = per_token_group_quant_fp8(",
+        "            q,",
+        "            self.quant_block_size,",
+        "            column_major_scales=False,",
+        "            use_ue8m0=self.scale_fmt is not None,",
+        "        )",
+        "        q_fp8 = q_fp8.view(-1, self.n_head, self.head_dim)",
+        "        q_scale = q_scale.view(-1, self.n_head)",
+        "",
+        "        weights = weights * q_scale * self.softmax_scale * self.n_head_scale",
+        "",
+        "        return self.indexer_op(hidden_states, q_fp8, k, weights)"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2023 DeepSeek-AI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "latentWrite": {
+      "path": "vllm/model_executor/layers/attention/mla_attention.py",
+      "project": "vllm",
+      "symbol": "MLAAttention.update_kv_cache",
+      "first": 870,
+      "last": 879,
+      "lines": [
+        "        self.impl.do_kv_cache_update(  # type: ignore[attr-defined]",
+        "            kv_c_normed,",
+        "            k_pe,",
+        "            kv_cache,",
+        "            slot_mapping,",
+        "            kv_cache_dtype,",
+        "            k_scale,",
+        "            kv_cache_dtype in (\"fp8\", \"fp8_e4m3\", \"fp8_e5m2\")",
+        "            and self._k_scale_float == 1.0,",
+        "        )"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "latentRead": {
+      "path": "vllm/model_executor/layers/attention/mla_attention.py",
+      "project": "vllm",
+      "symbol": "MLAAttention.forward_impl",
+      "first": 1129,
+      "last": 1138,
+      "lines": [
+        "            self.impl.forward_mha(  # type: ignore[attr-defined]",
+        "                q[num_mqa_tokens:],",
+        "                k_c_normed[num_mqa_tokens:],",
+        "                k_pe[num_mqa_tokens:],",
+        "                kv_cache,",
+        "                attn_metadata,",
+        "                self._k_scale,",
+        "                output=mha_output[num_mqa_tokens:num_actual_toks],",
+        "                output_scale=mha_output_scale,",
+        "            )"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "latentDecode": {
+      "path": "vllm/model_executor/layers/attention/mla_attention.py",
+      "project": "vllm",
+      "symbol": "MLAAttention.forward_impl",
+      "first": 1155,
+      "last": 1165,
+      "lines": [
+        "                if decode_q.shape[0]:",
+        "                    # Decode tokens attend head-sharded.",
+        "                    decode_out, _ = self.impl.forward_mqa(  # type: ignore[attr-defined]",
+        "                        decode_q, kv_cache, attn_metadata, self",
+        "                    )",
+        "                mqa_metadata = shardq.attn_metadata",
+        "",
+        "            # call decode attn",
+        "            if not self.impl.is_sparse:",
+        "                assert attn_metadata.decode is not None",
+        "            attn_out, lse = self.impl.forward_mqa(mqa_q, kv_cache, mqa_metadata, self)  # type: ignore[attr-defined]"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "experts": {
+      "path": "vllm/model_executor/models/deepseek_v2.py",
+      "project": "vllm",
+      "symbol": "DeepseekV2MoE.forward",
+      "first": 424,
+      "last": 428,
+      "lines": [
+        "        final_hidden_states = self.experts(",
+        "            hidden_states=hidden_states, router_logits=hidden_states",
+        "        )",
+        "",
+        "        if self.is_sequence_parallel and not already_sequence_parallel:"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2023 DeepSeek-AI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "deepOutput": {
+      "path": "vllm/model_executor/models/deepseek_v2.py",
+      "project": "vllm",
+      "symbol": "DeepseekV2Attention.forward",
+      "first": 630,
+      "last": 635,
+      "lines": [
+        "        attn_output = self.attn(q, k, v)",
+        "        attn_output = attn_output.view(-1, self.num_local_heads, self.qk_head_dim)[",
+        "            ..., : self.v_head_dim",
+        "        ].reshape(-1, self.num_local_heads * self.v_head_dim)",
+        "        output, _ = self.o_proj(attn_output)",
+        "        return output"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2023 DeepSeek-AI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "deepLayer": {
+      "path": "vllm/model_executor/models/deepseek_v2.py",
+      "project": "vllm",
+      "symbol": "DeepseekV2DecoderLayer.forward",
+      "first": 1367,
+      "last": 1380,
+      "lines": [
+        "        if residual is None:",
+        "            residual = hidden_states",
+        "            hidden_states = self.input_layernorm(hidden_states)",
+        "        else:",
+        "            hidden_states, residual = self.input_layernorm(hidden_states, residual)",
+        "",
+        "        if input_is_sequence_parallel:",
+        "            hidden_states = tensor_model_parallel_all_gather(hidden_states, 0)",
+        "            hidden_states = hidden_states[:full_num_tokens]",
+        "",
+        "        if self.use_mha:",
+        "            hidden_states = self.self_attn(positions, hidden_states)",
+        "        else:",
+        "            hidden_states = self.self_attn(positions, hidden_states, llama_4_scaling)"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2023 DeepSeek-AI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "deepVocab": {
+      "path": "vllm/model_executor/models/deepseek_v2.py",
+      "project": "vllm",
+      "symbol": "DeepseekV2ForCausalLM.compute_logits",
+      "first": 1977,
+      "last": 1982,
+      "lines": [
+        "    def compute_logits(",
+        "        self,",
+        "        hidden_states: torch.Tensor,",
+        "    ) -> torch.Tensor | None:",
+        "        logits = self.logits_processor(self.lm_head, hidden_states)",
+        "        return logits"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project",
+        "# Copyright 2023 The vLLM team.",
+        "# Copyright 2023 DeepSeek-AI and the HuggingFace Inc. team. All rights reserved."
+      ]
+    },
+    "media": {
+      "path": "vllm/v1/worker/gpu/mm/encoder_runner.py",
+      "project": "vllm",
+      "symbol": "EncoderRunner.execute_mm_encoder",
+      "first": 167,
+      "last": 175,
+      "lines": [
+        "            )",
+        "            batch_outputs = (",
+        "                cudagraph_output",
+        "                if cudagraph_output is not None",
+        "                else self.model.embed_multimodal(**mm_kwargs_batch)",
+        "            )",
+        "            sanity_check_mm_encoder_outputs(batch_outputs, expected_num_items=num_items)",
+        "            encoder_outputs.extend(batch_outputs)",
+        "        return [encoder_outputs[i] for i in np.argsort(order)]"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    },
+    "draft": {
+      "path": "vllm/v1/worker/gpu/spec_decode/rejection_sampler.py",
+      "project": "vllm",
+      "symbol": "RejectionSampler.__call__",
+      "first": 465,
+      "last": 470,
+      "lines": [
+        "        num_sampled, num_rejected = get_num_sampled_and_rejected(",
+        "            num_sampled,",
+        "            input_batch.seq_lens,",
+        "            input_batch.cu_num_logits,",
+        "            input_batch.idx_mapping,",
+        "            self.sampler.req_states.prefill_len.gpu,"
+      ],
+      "attribution": [
+        "# SPDX-License-Identifier: Apache-2.0",
+        "# SPDX-FileCopyrightText: Copyright contributors to the vLLM project"
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { address, clamp, type Selection } from '../atlas/address'
 import verified from '../atlas/evidence/hybrid.json'
-import { evaluateRow, blockReader, headIndex } from './numerics'
+import { headIndex } from './numerics'
 import { standard, samePeers, type Scenario } from './scenario'
 import { visibleTo, pageKey } from './resources'
 import type { ExecutionEvent, Focus, RequestTrace } from './trace'
@@ -148,7 +148,7 @@ export function inspectTarget(run: RequestTrace, e: ExecutionEvent, t: Target) {
         : e.state.failed && (data === 'DRAM' || data === 'SSD')
           ? '失败后重算'
           : phase
-  const readWord = blockReader(p, c, run.tokens, block, stage)
+  const readWord = run.model.blockReader(block,stage)
   const bits = scalar ? readWord(spec) : null
   return {
     group,
@@ -183,9 +183,9 @@ export function inspectTarget(run: RequestTrace, e: ExecutionEvent, t: Target) {
 }
 export type Inspect = ReturnType<typeof inspectTarget>
 
-export function attentionRow(trace: RequestTrace, t: Target, rope = false, temperature = 1) {
+export function attentionRow(trace: RequestTrace, t: Target, rope = true, temperature = 1) {
   const head = headIndex(trace.plan, trace.scenario, t.rank, t.head)
-  return evaluateRow(trace.scenario, trace.plan, trace.tokens, { ...t, head }, rope, temperature)
+  return trace.model.row({ ...t, head }, rope, temperature)
 }
 
 export function firstDifference(a: RequestTrace, b: RequestTrace) {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  Play,
   ArrowLeft,
   ChevronDown,
   Menu,
@@ -22,6 +23,9 @@ import {
   Sun,
   X,
 } from 'lucide-react'
+import { Workspace } from './debug/Workspace'
+import { Guide } from './guide/Guide'
+import { GuideLink } from './guide/GuideLink'
 import Stage from './scene/Stage'
 import { webGL } from './scene/capability'
 import { useJourney, type Journey } from './flow/useJourney'
@@ -276,6 +280,11 @@ function Header({ j, home, exit }: { j: Journey; home: boolean; exit: () => void
         </>
       )}
       <div className="journey-utilities">
+        {(home || j.returnTo) && <GuideLink point={j.returnTo} />}
+        <button className="walk-link" onClick={j.startWalk} aria-label="跟着请求计算">
+          <Play />
+          <span>跟着请求计算</span>
+        </button>
         {!j.setup && (
           <button className="contrast" onClick={() => j.display('compare')} aria-label="对照运行">
             <GitCompareArrows />
@@ -299,6 +308,10 @@ function Header({ j, home, exit }: { j: Journey; home: boolean; exit: () => void
             <Menu />
           </summary>
           <div onClick={(e) => e.currentTarget.parentElement?.removeAttribute('open')}>
+            <button className="compact-walk" onClick={j.startWalk}>
+              <Play />
+              跟着请求计算
+            </button>
             <button onClick={() => j.display('settings')}>
               <Settings2 />
               部署参数
@@ -604,8 +617,9 @@ export default function App() {
   }
   useEffect(() => {
     if (!j.setup) configure(false)
-    if (j.setup) rig.resume()
-  }, [j.setup, j.trace.scenario.preset, j.routeEpoch])
+    // An anchor in the guided world has no equivalent in a standalone diagram.
+    if (j.setup || j.guide || j.returnTo) rig.resume()
+  }, [j.setup, j.trace.scenario.preset, j.routeEpoch, j.guide?.edited])
   const ref = useRef<HTMLDivElement>(null)
   const shot = j.tracking.shot
   const expanded = studyById(j.view.study)
@@ -630,6 +644,20 @@ export default function App() {
   useEffect(() => {
     ref.current?.scrollTo(0, 0)
   }, [j.view.step, j.focus, j.view.study, j.arm, j.panel])
+  if (j.guide) return <Guide j={j} rig={rig} />
+  if (j.view.walk && !j.setup && !j.view.study && !shot)
+    return (
+      <main
+        className={'journey debugger' + (j.light ? ' light' : '')}
+        data-arm={j.arm}
+        data-event={j.event.kind}
+        data-step={j.event.id}
+        data-op={j.view.walk}
+      >
+        <Workspace j={j} key={j.routeEpoch + '-' + j.trace.scenario.preset + '-' + j.arm} />
+        {j.modal && <Overlay key={j.modal} j={j} />}
+      </main>
+    )
   return (
     <main
       data-event={shot ? shot.frame.event.kind : j.setup ? 'setup' : j.event.kind}

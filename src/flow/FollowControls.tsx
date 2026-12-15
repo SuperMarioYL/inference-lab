@@ -322,6 +322,11 @@ export function FollowTimeline({ j, shot: { frame: f, plan: p } }: Props) {
           模拟 {ms(f.time)}
           {f.status === 'using' && <small> · 展开同一轮前向</small>}
         </span>
+        {p.consumer && f.u >= p.last && (
+          <button className="follow-inspect" onClick={j.startWalk}>
+            继续看生成 <ChevronRight />
+          </button>
+        )}
         <button className="follow-inspect" title="回到这一时刻的请求图解" onClick={() => j.inspectFollow()}>
           <ScanSearch />
           精读此步

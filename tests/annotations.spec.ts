@@ -16,15 +16,15 @@ test('Q514 leads to the same contribution, V bytes and row after a round trip', 
   await expect(page.locator('.figure-caption')).toContainText('128')
   await expect(notes).toContainText('P7')
   await expect(notes).toContainText('−∞')
-  await expect(notes).toContainText('0.0033283')
+  await expect(notes).toContainText('-0.0001139')
   const tick = (name: string) =>
     page.locator('.diagram-labels text').filter({ hasText: new RegExp('^' + name + '$') })
   await expect(tick('134')).toBeVisible()
   await snap(page, 'annotated-prefill')
   const col = (await tick('134').boundingBox())!
   for (const [q, expected] of [
-    ['Q514', '0.0022189'],
-    ['Q513', '0.0016778'],
+    ['Q514', '0.0004594'],
+    ['Q513', '0.0014179'],
   ]) {
     const row = (await tick(q).boundingBox())!
     await page.mouse.move(col.x + col.width / 2, row.y + row.height / 2)
@@ -45,11 +45,11 @@ test('Q514 leads to the same contribution, V bytes and row after a round trip', 
   await button(page, '返回上一级').click()
   await notes.getByRole('button', { name: /权重 α/ }).click()
   await expect(page.locator('.request-world')).toHaveAttribute('data-view', 'attention')
-  await expect(notes).toContainText('0.0022189')
+  await expect(notes).toContainText('0.0004594')
   await notes.getByRole('button', { name: /单列贡献/ }).click()
   await expect(page.locator('.figure-caption')).toContainText('V[5, 3, 64]')
-  await expect(notes).toContainText('0x3fc0')
-  await expect(notes).toContainText('1 + 64/128 = 1.5')
+  await expect(notes).toContainText('0xbe7e')
+  await expect(notes).toContainText('1 + 126/128 = 1.984375')
   await button(page, '返回上一级').click()
   await button(page, '返回上一级').click()
   await expect(page.locator('.request-world')).toHaveAttribute('data-view', 'forward')
@@ -165,5 +165,5 @@ test('HND numbering and byte stride agree in the annotation, inspector and atten
   await depth(page, 'L5 · Attention')
   await page.getByText(/沿 V\[3, 5, 64\] 反查 BF16 字节/).click()
   await expect(page.locator('.figure-caption')).toContainText('V[3, 5, 64]')
-  await expect(page.locator('.annotations')).toContainText('0x3fc0')
+  await expect(page.locator('.annotations')).toContainText('0xbe7e')
 })

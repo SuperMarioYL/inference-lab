@@ -1,0 +1,39 @@
+{
+  "route": "#debug?case=8&deployment=cluster&tp=8&model=q235&n=4096&block=16&local=1&host=0&disk=255&rank=7&layer=50&token=21",
+  "htmlSHA256": "64bcd22a9942f718fabf1ec3385e0d51d0123d8dafae73c8b42b649a5f845f90",
+  "browser": "147.0.7727.15",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "samples": [
+    {
+      "label": "open",
+      "ms": 712
+    },
+    {
+      "label": "full-row",
+      "ms": 248
+    },
+    {
+      "label": "select-4096",
+      "ms": 252
+    },
+    {
+      "label": "select-22",
+      "ms": 190
+    },
+    {
+      "label": "select-4096",
+      "ms": 167
+    },
+    {
+      "label": "select-22",
+      "ms": 168
+    },
+    {
+      "label": "merge",
+      "ms": 147
+    }
+  ]
+}

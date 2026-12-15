@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { expertRoute } from '../sim/experiments'
 import { isMoe } from '../flow/scenario'
 import { trackedPositions } from '../flow/trace'
 import type { Selection } from './selection'
@@ -14,7 +13,7 @@ export function transformer(s: Selection, light: boolean) {
     p = r.plan
   const inputCount = trackedPositions(r, e)
   const selected = t.token
-  const first = Math.max(0, Math.min(selected - 10, inputCount - 20))
+  const first = Math.max(0, Math.min(s.inputCenter - 10, inputCount - 20))
   const size = Math.min(20, inputCount)
   const media = c.media
   const stack = batch(root, p.layers * 11 + 210, 'tile')
@@ -73,7 +72,7 @@ export function transformer(s: Selection, light: boolean) {
   const core = group(root)
   const latent = p.parts[0].name === 'Latent'
   const moe = isMoe(c.model)
-  const routes = moe ? expertRoute(r.tokens[t.query]) : []
+  const routes = moe ? r.model.forward(t.query,t.layer).experts.map(expert=>expert.id) : []
   const depth = 3.66
   const stride = depth / Math.max(1, p.layers)
   const thick = Math.min(stride * 0.65, 0.177)
@@ -213,6 +212,9 @@ export function transformer(s: Selection, light: boolean) {
     label.userData.action = ids[i]
   }
   const output = v(4.36, 0.477, 0)
+  const winner = v(),
+    generated = v(),
+    weight = v()
   for (let i = 0; i < 4; i++)
     stack.add(
       4.028 + i * 0.133,
@@ -232,6 +234,7 @@ export function transformer(s: Selection, light: boolean) {
     const h = o?.probability !== undefined ? 0.06 + Math.min(1.8, o.probability * 4) : 0.074
     const x = 4.88 + (i % 8) * 0.144,
       z = Math.floor(i / 8) * 0.28
+    if (o && o.id === scores.id) winner.set(x, h - 0.27, z)
     strips.add(
       x,
       h / 2 - 0.27,
@@ -246,6 +249,7 @@ export function transformer(s: Selection, light: boolean) {
   }
   if (e.verification || e.state.generated.length) {
     const count = e.verification?.proposed ?? Math.min(12, e.state.generated.length)
+    generated.set(4.88 + (count - 1) * 0.132, 0.565, 0.781)
     for (let i = 0; i < count; i++)
       strips.add(
         4.88 + i * 0.132,
@@ -304,8 +308,10 @@ export function transformer(s: Selection, light: boolean) {
       let id = selected ? t.token : from
       if (!selected) for (let k = from; k < to; k++) if (weights[k] > weights[id]) id = k
       const h = 0.013 + (0.91 * weights[id]) / peak
+      const x = ((b + 0.5 - bins * 0.5) * 6.8) / bins
+      if (selected) weight.set(x, h - 0.24, 2.39)
       bars.add(
-        ((b + 0.5 - bins * 0.5) * 6.8) / bins,
+        x,
         h / 2 - 0.24,
         2.39,
         5.84 / bins,
@@ -317,6 +323,7 @@ export function transformer(s: Selection, light: boolean) {
       )
     }
   }
+  const weightTop = weight.y
   function expand(u: number, math: number) {
     selectedSheet.position.y = 0.2 + u * 0.92
     selectedSheet.position.z = chosen + (2.067 - chosen) * u
@@ -327,8 +334,9 @@ export function transformer(s: Selection, light: boolean) {
     curtain.visible = math > 0.03
     curtain.position.y = math * 0.16 - 0.272
     curtain.scale.y = Math.max(0.01, math)
+    weight.y = curtain.position.y + weightTop * curtain.scale.y
   }
-  return { root, token, embed, active, attention, output, expand }
+  return { root, token, embed, active, attention, output, winner, generated, weight, expand }
 }
 
 export function execution(s: Selection, light: boolean) {

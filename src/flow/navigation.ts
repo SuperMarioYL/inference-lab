@@ -1,3 +1,5 @@
+import { walkTarget } from '../debug/steps'
+import { guideView, readPoint, type GuidePoint } from '../guide/story'
 import { buildTour, sampleTour } from './tour'
 import { clamp } from '../atlas/address'
 import { parseSelection } from '../atlas/catalog'
@@ -21,6 +23,7 @@ import { scenarioForStudy, studyById, studyStep } from './studies'
 export type Arm = 'A' | 'B'
 export type Cursor = { step: number; fraction: number }
 export interface View extends Cursor {
+  walk?: string
   follow?: number
   tour?: { seconds: number; practice: boolean }
   target: Target
@@ -33,6 +36,8 @@ export interface Start {
   arm: Arm
   setup: boolean
   view: View
+  guide?: GuidePoint
+  returnTo?: GuidePoint
 }
 export const targets: (keyof Target)[] = ['token', 'query', 'layer', 'group', 'rank', 'head', 'part', 'dim']
 
@@ -181,6 +186,10 @@ export function routeHash(
     q.set('s', String(view.tour.seconds))
   }
   if (view.follow !== undefined) q.set('follow', String(+view.follow.toFixed(5)))
+  if (view.walk && !view.study && !view.tour && view.follow === undefined) {
+    q.set('op', view.walk)
+    return '#debug?' + q
+  }
   return '#run?' + q
 }
 
@@ -188,9 +197,15 @@ export function readRoute(hash: string, path = ''): Start {
   let [name, query] = hash.slice(1).split('?')
   if (!name && path.endsWith('/advanced.html')) name = 'boundary'
   const q = new URLSearchParams(query)
+  if (name === 'guide' || (!name && !query)) {
+    const a = runScenario(preset(3))
+    const guide = readPoint(q)
+    return { a, arm: 'A', setup: false, guide, view: guideView(a, guide) }
+  }
+  if (!name) name = 'debug'
   const start = clamp(Number(q.get('case')) || 3, 1, cases.length)
   const legacy = studyById(name)
-  const setup = !legacy && !['home', 'map', 'split', 'run'].includes(name)
+  const setup = !legacy && !['home', 'map', 'split', 'run', 'debug'].includes(name)
   let config = readConfig(q, preset(start))
   let t: Partial<Target> = {}
   let study = ''
@@ -228,7 +243,12 @@ export function readRoute(hash: string, path = ''): Start {
     study = studyById(q.get('study') ?? '')?.id ?? ''
   }
   const a = runScenario(config)
-  const b = name === 'run' && q.has('side') ? runScenario(readConfig(q, config, 'b.')) : undefined
+  const b =
+    (name === 'run' || name === 'debug') && q.has('side')
+      ? runScenario(readConfig(q, config, 'b.'))
+      : name === 'debug'
+        ? pairedRun(a)
+        : undefined
   const arm = b && q.get('side') === 'B' ? 'B' : 'A'
   const run = arm === 'B' ? b! : a
   const requestedStep = Number(q.get('step') ?? 1)
@@ -237,7 +257,7 @@ export function readRoute(hash: string, path = ''): Start {
   const activeTour =
     !study && !setup && !Number.isFinite(follow) && (requestedTour === 'full' || requestedTour === 'practice')
   const requestedSeconds = Number(q.get('s'))
-  const first = initialTarget(run)
+  const first = name === 'debug' ? walkTarget(run) : initialTarget(run)
   const plan = activeTour ? buildTour(run, first.token, first.rank) : null
   const seconds =
     plan && Number.isFinite(requestedSeconds) ? Math.min(plan.duration, Math.max(0, requestedSeconds)) : 0
@@ -253,7 +273,7 @@ export function readRoute(hash: string, path = ''): Start {
     if (binding) t.token = binding.block * config.block + old.slot
   }
   const positions = trackedPositions(run, event)
-  const target = normalizeTarget(run, { ...initialTarget(run), query: eventQuery(run, event), ...t })
+  const target = normalizeTarget(run, { ...first, query: eventQuery(run, event), ...t })
   target.token = Math.min(target.token, positions - 1)
   target.query = Math.min(target.query, positions - 1)
   const offset = Number(q.get('offset'))
@@ -267,8 +287,10 @@ export function readRoute(hash: string, path = ''): Start {
     b,
     arm,
     setup,
+    returnTo: q.has('lesson') ? readPoint(q) : undefined,
     view: {
       step: event.id,
+      ...(name === 'debug' && !study ? { walk: q.get('op') || event.kind } : {}),
       ...(!study && !setup && Number.isFinite(follow) ? { follow } : {}),
       ...(plan ? { tour: { seconds, practice: requestedTour === 'practice' } } : {}),
       fraction,
@@ -281,4 +303,11 @@ export function readRoute(hash: string, path = ''): Start {
       target,
     },
   }
+}
+
+export function pairedRun(a: RequestTrace) {
+  const c = a.scenario
+  if (c.preset === 5 && ['full', 'mixed'].includes(c.model))
+    return runScenario(configure(c, { model: c.model === 'full' ? 'mixed' : 'full', strategy: 'Off' }))
+  if (c.preset === 8 && c.strategy === 'Layerwise') return runScenario(configure(c, { strategy: 'Direct' }))
 }

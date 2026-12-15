@@ -1,15 +1,17 @@
 {
   "name": "ucm-inference-lab",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node inline.mjs",
-    "test": "vitest run tests/sim.test.ts tests/atlas.test.ts tests/journey.test.ts tests/tour.test.ts",
+    "excerpts": "node tools/excerpts.mjs",
+    "build": "node tools/excerpts.mjs && tsc --noEmit && vite build && node inline.mjs",
+    "test": "vitest run tests/sim.test.ts tests/atlas.test.ts tests/journey.test.ts tests/tour.test.ts tests/debug.test.ts",
     "test:browser": "playwright test",
     "test:tours": "node tests/replay.mjs",
-    "test:performance": "node tests/performance.mjs",
+    "test:walks": "node tests/walks.mjs",
+    "test:performance": "node tests/walk-performance.mjs && node tests/performance.mjs",
     "sources": "node tools/source-index.mjs",
     "package:offline": "python3 -B tools/package.py"
   },

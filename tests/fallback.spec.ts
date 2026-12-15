@@ -7,7 +7,7 @@ test('a browser without WebGL can inspect the same trace, tensor and binary payl
     throw e
   })
   page.on('request', (r) => expect(r.url()).not.toMatch(/^https?:/))
-  await page.goto(pathToFileURL(resolve('dist/inference-lab.html')).href)
+  await page.goto(pathToFileURL(resolve('dist/inference-lab.html')).href+'#lab?case=3')
   await expect(page.locator('.plain-scene')).toContainText('二维部件目录')
   await page.getByText('发起请求 R17').click()
   await page.getByLabel('执行轨道').click()
@@ -17,7 +17,7 @@ test('a browser without WebGL can inspect the same trace, tensor and binary payl
   await page.getByText('G0 B1 → P7').click()
   await expect(page.locator('.request-inspector')).toContainText('4,331,392 B')
   await page.getByText(/在文件中检查/).click()
-  await expect(page.locator('.kv-word')).toContainText('1.5')
+  await expect(page.locator('.kv-word')).toContainText('-0.2480469')
   await page.getByText('返回请求现场').click()
   await expect(page.locator('main')).toHaveAttribute('data-event', 'wait')
 })

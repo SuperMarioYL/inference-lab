@@ -19,8 +19,14 @@ import { projectNotes } from './labels'
 import type { Rig } from './useCamera'
 import { frame, layerDistance, spatialView, type Viewpoint } from './viewpoint'
 
+export type EventReplay = {
+  duration: number
+  manual: boolean
+  update(time: number, fraction: number): void
+}
 type Props = {
   j: Journey
+  playback?: EventReplay
   rig: Rig
   asset: T.Group
   s: Selection
@@ -140,6 +146,7 @@ export function World(props: Props) {
           : 'machine'
   const command = [
     mode,
+    rig.guide?.op,
     shot ? 'macro' : lens,
     rig.top,
     rig.gap,
@@ -331,6 +338,12 @@ export function World(props: Props) {
       clearPick()
     }
   }, [gl, camera, macro, hw, world, invalidate])
+  // A guide step can replay the wait once without advancing the chapter.
+  const elapsed = useRef(0)
+  useLayoutEffect(() => {
+    elapsed.current = 0
+    invalidate()
+  }, [s, props.playback, invalidate])
   useFrame((_, dt) => {
     const orb = controls.current,
       m = motion.current
@@ -348,7 +361,15 @@ export function World(props: Props) {
     adjust('math', lens === 'attention')
     adjust('tensor', lens === 'tensor')
     adjust('spread', j.spread && !shot)
-    const time = j.tracking.shot?.frame.time ?? j.time
+    let time = j.tracking.shot?.frame.time ?? j.time
+    if (props.playback) {
+      const { duration, manual, update } = props.playback
+      elapsed.current = reduce && !manual ? duration : Math.min(duration, elapsed.current + frameSeconds)
+      const fraction = elapsed.current / duration
+      time = T.MathUtils.lerp(s.event.at, s.event.end, fraction)
+      update(time, fraction)
+      if (fraction < 1) invalidate()
+    } else if (rig.guide && s.event !== j.event) time = s.event.at
     world.update(
       time,
       layerDistance(rig.gap, size.width / size.height),
@@ -389,6 +410,13 @@ export function World(props: Props) {
       }
     }
     if (!m.manual) {
+      const anchor = rig.guide && rig.camera?.anchor
+      if (anchor) {
+        // Anchors move as the shelves fan out and as the selected word changes.
+        m.goal.position.sub(m.goal.target)
+        m.goal.target.copy(world.anchors[anchor])
+        m.goal.position.add(m.goal.target)
+      }
       m.phase = Math.min(1, m.phase + frameSeconds * (mode === 'tour' ? 1.32 : 1.95))
       const a = ease(m.phase)
       camera3.position.lerpVectors(m.from.position, m.goal.position, a)
@@ -408,7 +436,8 @@ export function World(props: Props) {
     if (j.tracking.shot && m.manual) j.tracking.orbit.current = j.pose.current
     if (shot && macro && tags.current && j.annotated)
       positionTags(tags.current, macro.part, shot, camera3, size)
-    if (keys.current) projectNotes(keys.current, world, camera3, size.width, size.height, rig.landing)
+    if (keys.current)
+      projectNotes(keys.current, world, camera3, size.width, size.height, rig.landing || !!rig.guide)
     if (model) {
       for (const bar of model.meters) {
         const u = T.MathUtils.clamp((time - bar.start) / (bar.end - bar.start), 0, 1)

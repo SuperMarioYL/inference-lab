@@ -28,6 +28,11 @@ parser.add_argument(
     action="store_true",
     help="Verify four CPU raw samples through the built UI and save a ZIP",
 )
+parser.add_argument(
+    "--sources-only",
+    action="store_true",
+    help="Check source anchors and offline excerpt ranges without executing CPU replays",
+)
 args = parser.parse_args()
 
 
@@ -112,21 +117,34 @@ def check_v41(tmp):
 
 def verify_sources():
     references = json.loads((LAB / "src/atlas/topics.json").read_text())["sources"]
+    clips = json.loads((LAB / "src/debug/excerpts.json").read_text())["snippets"]
     cache = {}
-    for path, line, symbol in references.values():
+    trees = {}
+    ranges = [(path, line, line, symbol) for path, line, symbol in references.values()]
+    for clip in clips.values():
+        path, start, end = clip["path"], clip["first"], clip["last"]
+        if path not in cache:
+            cache[path] = source(path).splitlines()
+        lines = [line.decode() for line in cache[path][start - 1 : end]]
+        assert lines == clip["lines"], (path, start, end)
+        ranges.append((path, start, end, clip["symbol"]))
+
+    for path, line, last, symbol in ranges:
         if path not in cache:
             cache[path] = source(path).splitlines()
         contents = cache[path]
         assert 0 < line <= len(contents), (path, line)
         if path.endswith(".py"):
-            tree = ast.parse(b"\n".join(contents))
+            if path not in trees:
+                trees[path] = ast.parse(b"\n".join(contents))
+            tree = trees[path]
             names = [
                 node.name
                 for node in ast.walk(tree)
                 if isinstance(
                     node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
                 )
-                and node.lineno <= line <= node.end_lineno
+                and node.lineno <= line <= last <= node.end_lineno
             ]
             assert symbol == ".".join(names), (path, line, symbol, names)
         elif path.endswith(".js"):
@@ -140,10 +158,13 @@ def verify_sources():
             assert symbol.encode() in b"\n".join(
                 contents[max(0, line - 60) : line + 1]
             ), (path, line, symbol)
-    print(len(references), "source locations in", len(cache), "files checked.")
+    print(len(references), "anchors and", len(clips), "excerpts in", len(cache), "files checked.")
 
 
 def main():
+    if args.sources_only:
+        verify_sources()
+        return
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         for replay in ("layout_replay.py", "boundary_replay.py", "group_replay.py"):

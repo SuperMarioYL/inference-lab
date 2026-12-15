@@ -1,7 +1,7 @@
 import { Model, blue, warm, type V3 } from './model'
 import { range } from '../sim/cache'
 import type { Experiment, Series } from '../sim/experiments'
-import type { Head } from '../sim/math'
+import type { Head } from '../flow/numerics'
 import { matrix } from './details'
 
 /** Queries fan in to shared KV groups. Latent/Indexer layouts have no fictitious pair of full caches. */
@@ -86,7 +86,7 @@ export function transformer(m: Model, h: Head, t: number, col: number, stage: st
   const panels: [keyof Head, string, string][] = [
     ['embedding', 'Embedding', 'embed'],
     ['normalized', 'RMSNorm', 'norm'],
-    ['attention', 'Attention', 'attention'],
+    ['projected', '多头投影', 'attention'],
     ['residual', '残差相加', 'residual'],
     ['ffn', 'FFN', 'ffn'],
     ['hidden', '层输出', 'model'],

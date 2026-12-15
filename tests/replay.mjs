@@ -30,7 +30,7 @@ try {
     if (m.type() === 'error') errors.push(m.text().slice(0, 350))
   })
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto(pathToFileURL(file).href)
+  await page.goto(pathToFileURL(file).href + "#lab?case=3")
   await page.locator('[data-world=ready]').waitFor()
   const button = (name) => page.getByRole('button', { name, exact: true })
   const expected = [

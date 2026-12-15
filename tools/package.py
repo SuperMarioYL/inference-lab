@@ -13,6 +13,8 @@ names = [
     "assets/server.blend",
     "assets/server.glb",
     "evidence/tours.json",
+    "evidence/walks.json",
+    "evidence/walk-performance.json",
     "inline.mjs",
     "package.json",
     "pnpm-lock.yaml",
@@ -39,6 +41,13 @@ for directory in ("src", "tests", "tools"):
 
 # Include only reviewed browser screenshots, never arbitrary files from evidence.
 shots = [
+    "debug-4096",
+    "debug-request",
+    "debug-slot",
+    "debug-matrix",
+    "debug-reader",
+    "debug-release",
+    "debug-phone",
     "four-home",
     "four-wait",
     "four-hardware",

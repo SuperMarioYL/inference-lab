@@ -242,6 +242,19 @@ export function configure(base: Scenario, patch: Partial<Scenario>): Scenario {
   return c
 }
 
+// Assume complete prompt blocks survived until the next request.
+export function replaySettings(s: Scenario, pages: number): Partial<Scenario> {
+  const full = Math.floor(s.input.length / s.block)
+  const local = Math.min(full, Math.floor((s.input.length - 1) / s.block), Math.max(0, pages - 1))
+  return {
+    rewarmed: true,
+    local,
+    host: s.strategy === 'Off' ? 0 : Math.max(0, full - local),
+    disk: 0,
+    fault: 'none',
+  }
+}
+
 export function matchesPreset(c: Scenario) {
   const base = configure(preset(c.preset), {})
   if (c.edits.length || c.input.length !== base.input.length || c.input.some((v, i) => v !== base.input[i]))

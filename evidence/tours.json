@@ -1,5 +1,5 @@
 {
-  "htmlSHA256": "7a4686c4f50fd57d2b93539b416feb5dada2af3e6194eae3c55155227b838992",
+  "htmlSHA256": "64bcd22a9942f718fabf1ec3385e0d51d0123d8dafae73c8b42b649a5f845f90",
   "browser": "147.0.7727.15",
   "speed": 4,
   "offline": true,
@@ -74,7 +74,7 @@
       "last": "归还物理页引用",
       "event": "release",
       "held": "unbound",
-      "elapsedSeconds": 42.1
+      "elapsedSeconds": 41.1
     },
     {
       "id": 2,
@@ -134,7 +134,7 @@
       "last": "归还物理页引用",
       "event": "release",
       "held": "unbound",
-      "elapsedSeconds": 37
+      "elapsedSeconds": 37.2
     },
     {
       "id": 3,
@@ -282,7 +282,7 @@
       "last": "归还物理页引用",
       "event": "release",
       "held": "unbound",
-      "elapsedSeconds": 44.2
+      "elapsedSeconds": 44.3
     },
     {
       "id": 5,
@@ -347,7 +347,7 @@
       "last": "归还物理页引用",
       "event": "release",
       "held": "unbound",
-      "elapsedSeconds": 34.8
+      "elapsedSeconds": 34.9
     },
     {
       "id": 6,
@@ -485,7 +485,7 @@
       "last": "归还物理页引用",
       "event": "release",
       "held": "unbound",
-      "elapsedSeconds": 44
+      "elapsedSeconds": 44.1
     },
     {
       "id": 8,
@@ -629,7 +629,7 @@
       "last": "归还物理页引用",
       "event": "release",
       "held": "unbound",
-      "elapsedSeconds": 44.1
+      "elapsedSeconds": 44
     },
     {
       "id": 10,

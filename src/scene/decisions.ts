@@ -782,7 +782,7 @@ export function logits(m: Model, j: Journey) {
   const pick = j.sampled,
     p = colors(j.light)
   if (!pick) return
-  const { coords, channel, candidates } = pick
+  const { coords, candidates } = pick
   const ordered = candidates.slice().sort((a, b) => a.id - b.id)
   const baseline = -0.82
   const max = candidates[0].probability
@@ -818,13 +818,13 @@ export function logits(m: Model, j: Journey) {
     title: 'Logit',
     body: `投影给每个候选一个原始分数。ID ${other.id} 的分数为 ${other.value.toFixed(5)}。`,
   })
-  if (channel !== null) {
+  {
     label(
       m,
       'returnQ',
       -2.65,
       -2.09,
-      `Q${coords.query + 1} → O[${coords.dim}] = ${channel.toFixed(6)}`,
+      `Q${coords.query + 1} → 8 维层输出 → 16 个候选`,
       p.ink,
       5.3,
       0.383,
@@ -835,7 +835,7 @@ export function logits(m: Model, j: Journey) {
       edge: 'bottom',
       action: 'returnQ',
       title: `末行 Q${coords.query + 1}`,
-      body: `取 L${coords.layer} 全局头 H${coords.head} 的输出通道 ${coords.dim} 做教学投影。点击可回看求和。`,
+      body: `L${coords.layer} 合并多头结果，经过残差与前馈计算后再归一化。点击回看注意力求和。`,
     })
   }
   label(m, 'sampling', 2.74, -2.09, `ID ${win.id}　logit ${win.value.toFixed(5)}`, p.orange, 4.89, 0.407)

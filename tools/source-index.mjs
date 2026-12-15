@@ -19,13 +19,18 @@ try {
   const { initialTarget, inspectTarget } = await server.ssrLoadModule('/src/flow/inspect.ts')
   const { positionStatus, blockTransfers } = await server.ssrLoadModule('/src/flow/access.ts')
   const { objectHistory } = await server.ssrLoadModule('/src/flow/lineage.ts')
+  const { walkSteps, walkTarget, stepKey, stepTitle } = await server.ssrLoadModule('/src/debug/steps.ts')
+  const { initialProbe, layerData, mathLesson, systemLesson } =
+    await server.ssrLoadModule('/src/debug/lesson.ts')
+  const {
+    default: { snippets },
+  } = await server.ssrLoadModule('/src/debug/excerpts.json')
   const [ucm, vllm, ascend] = process.argv.slice(2)
   const files = new Map()
   function verify(path, symbol, line) {
     if (!ucm) return
     const { repo, version } = sourceRevision(path)
-    const checkout =
-      repo === 'vllm-project/vllm' ? vllm : repo === 'vllm-project/vllm-ascend' ? ascend : ucm
+    const checkout = repo === 'vllm-project/vllm' ? vllm : repo === 'vllm-project/vllm-ascend' ? ascend : ucm
     if (!checkout) throw Error('Pass three local checkouts in order UCM vLLM vLLM-Ascend')
     if (!files.has(path))
       files.set(
@@ -40,6 +45,46 @@ try {
       throw Error('Missing source location ' + path + ' ' + symbol)
   }
   for (const [path, line, symbol] of Object.values(sources)) verify(path, symbol, line)
+  const trace = runScenario(preset(3))
+  const watched = walkTarget(trace)
+  const walk = walkSteps(trace, watched)
+  const timeline = walk.filter(
+    (step) =>
+      !step.brief &&
+      (step.query === undefined || step.query === watched.token || step.query === trace.input.length - 1),
+  )
+  const walkthrough = timeline.map((step) => {
+    const target = { ...watched, query: step.query ?? watched.query }
+    const data = layerData(trace, step, target, 0)
+    const probe = initialProbe(trace, step, target)
+    const lesson = data
+      ? mathLesson(trace, step, target, data, probe)
+      : systemLesson(trace, step, target, probe)
+    const link = new URLSearchParams({
+      case: 3,
+      step: step.event.id,
+      op: stepKey(step),
+      token: target.token,
+      query: target.query,
+    })
+    const sources = lesson.sources.map((id) => {
+      const { path, symbol, first, last } = snippets[id]
+      return '[`' + symbol + '`](' + refUrl(path, first) + '-L' + last + ')'
+    })
+    return (
+      '| [' +
+      stepTitle(step) +
+      '](https://inference-lab.lei6393.com/#debug?' +
+      link +
+      ') | ' +
+      lesson.result +
+      ' | ' +
+      lesson.next +
+      ' | ' +
+      sources.join('、') +
+      ' |'
+    )
+  })
   const output = [
     '# vLLM × UCM 实验与源码索引',
     '',
@@ -50,6 +95,43 @@ try {
       return '- [' + repo + '](https://github.com/' + repo + '/tree/' + version + ')　`' + version + '`'
     }),
     '',
+    '## 跟随第 390 个位置',
+    '',
+    '同一次计算在多个页面使用相同的缓存值。点击操作名进入该步，点「看代码」查阅离线节选。上游函数用于对照实现，表内数字来自单层教学算例。',
+    '',
+    '| 操作 | 计算结果 | 下一步谁用 | 对应源码 |',
+    '| --- | --- | --- | --- |',
+    ...walkthrough,
+    '',
+    '## 离线代码节选',
+    '',
+    ...Object.values(snippets).map(({ path, symbol, first, last, lines }) => {
+      verify(path, symbol, first)
+      if (
+        ucm &&
+        files
+          .get(path)
+          .split('\n')
+          .slice(first - 1, last)
+          .join('\n') !== lines.join('\n')
+      )
+        throw Error('Changed code excerpt ' + path + ' at ' + first)
+      return (
+        '- [`' +
+        symbol +
+        '`](' +
+        refUrl(path, first) +
+        '-L' +
+        last +
+        ')　' +
+        path +
+        ' · L' +
+        first +
+        '–' +
+        last
+      )
+    }),
+    '',
     '## 选择场景',
     '',
     ...cases.map(
@@ -58,7 +140,7 @@ try {
         String(i + 1).padStart(2, '0') +
         ' ' +
         c.name +
-        '](https://inference-lab.lei6393.com/#setup?case=' +
+        '](https://inference-lab.lei6393.com/#debug?case=' +
         (i + 1) +
         ')　' +
         c.desc,
@@ -66,7 +148,7 @@ try {
     '',
     '## R17 · 混合命中',
     '',
-    '编号与页面中的事件选择器一致，第一次打开从第 02 步请求进入开始。下表给出默认条件下的确定性轨迹。其他配置的事件数和顺序可能不同。',
+    '以下编号与工程视图的事件选择器一致，从第 02 步请求进入开始。下表给出默认条件下的确定性轨迹。其他配置的事件数和顺序可能不同。',
     '',
     '| 事件 | 主体与镜头 | 第 134 个位置在事件入口的状态 | 主要状态变化或后果 |',
     '| --- | --- | --- | --- |',
@@ -74,7 +156,6 @@ try {
   function location([path, line, symbol]) {
     return '[`' + symbol + '`](' + refUrl(path, line) + ')　' + path + (line ? ' · L' + line : '')
   }
-  const trace = runScenario(preset(3))
   const allEvents = cases.flatMap((_, i) =>
     runScenario(preset(i + 1)).events.map((e) => ({ ...e, scenario: preset(i + 1) })),
   )
@@ -160,11 +241,7 @@ try {
     'cases.',
   )
   if (ucm)
-    console.log(
-      'Verified locations and symbol text across',
-      files.size,
-      'files in pinned local Git objects.',
-    )
+    console.log('Verified locations and symbol text across', files.size, 'files in pinned local Git objects.')
 } finally {
   await server.close()
 }

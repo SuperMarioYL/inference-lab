@@ -1,5 +1,6 @@
 import { range, type Run } from './cache'
-import { head, softmax, online, dot, norm, type Head } from './math'
+import { softmax, online, dot, norm } from './math'
+import { activationWindow, vocabulary, type Head } from '../flow/numerics'
 import { pageHistory } from './scheduler'
 import type { Lesson } from '../lessons'
 
@@ -14,7 +15,7 @@ export type Control = {
 }
 export type Series = { name: string; values: number[]; labels?: string[] }
 // Scalar experiments have no clock. Each update recomputes all figures from the same inputs.
-/** Deterministic eight-expert teaching router shared with the live forward view. */
+/** Local routing illustration in the configurable communication exercise. */
 export function expertRoute(id: number, k = 2) {
   return range(8)
     .sort((a, b) => Math.sin(b * id) - Math.sin(a * id))
@@ -82,9 +83,9 @@ export function experiment(
       result = `${pieces.join('  /  ')} → [${ids.join(', ')}]，共 ${ids.length} 个位置。`
     } else if (id === 'logits' || id === 'sampling') {
       const temp = number('温度', 0.1, 2, 1, 0.1),
-        k = number('Top-K', 1, 8, 5)
+        k = number('Top-K', 1, 16, 16)
       const r = number('采样分位', 0.01, 0.99, 0.56, 0.01)
-      const logits = h.hidden[t].map((_, i) => dot(h.hidden[t], h.embedding[i % n]) * 0.3)
+      const logits = vocabulary(h.hidden[t]).output
       const threshold = [...logits].sort((x, y) => y - x)[k - 1]
       const prob = softmax(
         logits.map((v) => (v < threshold ? -Infinity : v)),
@@ -95,7 +96,7 @@ export function experiment(
       plot('Logits', logits)
       plot('候选概率', prob)
       formula = 'p_i=\\operatorname{softmax}(z/T)_i'
-      result = `前 ${t + 1} 个位置 → 候选 ${focus + 1}，概率 ${fmt(prob[focus] * 100)}%。候选取自示例的前 8 个嵌入。`
+      result = `分位采样 → 候选 ID ${focus + 300}，概率 ${fmt(prob[focus] * 100)}%。使用同一教学词表。主线取最高分，此处可以试验其他采样条件。`
     } else if (id === 'prefill' || id === 'decode') {
       const r = number('新增输出数', 1, 10, 3)
       const reuse = choose('前缀', ['禁用', '复用'], 1)
@@ -107,18 +108,18 @@ export function experiment(
       )
       result = `首轮计算 ${pre} 个位置，之后 ${r - 1} 轮各输入 1 个。最后一个输出尚未写入 KV。`
     } else {
-      const before = layer ? head(run.tokens, layer - 1).hidden[t] : h.embedding[t]
+      const before = h.embedding[t]
       const data: Record<string, [string, number[], string]> = {
         embed: ['嵌入向量', h.embedding[t], 'x_t=E[\\mathrm{id}_t]'],
         model: ['层输出', h.hidden[t], 'x_{l+1}=u+\\mathrm{FFN}(\\mathrm{Norm}(u))'],
         norm: ['归一化后', h.normalized[t], 'y_i=x_i/\\sqrt{\\mathrm{mean}(x^2)+\\epsilon}'],
-        residual: ['残差相加', h.residual[t], 'u=x+\\mathrm{Attention}(x)'],
-        ffn: ['FFN 输出', h.ffn[t], 'y=W_2\\,\\mathrm{SiLU}(W_1 x)'],
+        residual: ['残差相加', h.residual[t], 'u=x+W_O\\mathrm{Attention}(x)'],
+        ffn: ['FFN 输出', h.ffn[t], 'y=W_d(\\mathrm{SiLU}(W_g x)\\odot W_u x)'],
       }
       const [title, vector, eq] = data[id]
       const dim = number('查看维度', 1, 8, 3) - 1
       if (id !== 'embed') plot('输入', id === 'ffn' ? norm(h.residual[t]) : before)
-      if (id === 'residual') plot('注意力输出', h.attention[t])
+      if (id === 'residual') plot('多头投影结果', h.projected[t])
       plot(title, vector)
       focus = dim
       formula = eq
@@ -285,7 +286,7 @@ export function experiment(
       const shift = number('交换前两段', 0, 1, 1),
         budget = number('额外重算位置', 0, 8, 3)
       const order = shift ? [4, 5, 6, 7, 0, 1, 2, 3] : range(8)
-      const alt = head(
+      const alt = activationWindow(
         order.map((i) => run.tokens[i]),
         layer,
       )

@@ -45,7 +45,7 @@ export function objectHistory(trace: RequestTrace, t: Target) {
         `输入 ID ${trace.input[t.token]}。零基索引 ${t.token} = ${block} × ${c.block} + ${slot}，对应 ${name} 内偏移 ${slot}。`,
         'engine',
       )
-    if (e.kind === 'lookup' && state.engine !== 'D') {
+    if (prompt && e.kind === 'lookup' && state.engine !== 'D') {
       const source = prefix.sources[block]
       if (source)
         add(
@@ -66,6 +66,12 @@ export function objectHistory(trace: RequestTrace, t: Target) {
       block < Math.floor((c.input.length - 1) / c.block)
     )
       add('D 端重新查询 ' + name, 'D 端只复用共享命名空间中已发布的完整对象。', 'pool')
+    if (!prompt && (e.kind === 'first' || e.kind === 'output')) {
+      const output = t.token - trace.input.length
+      const previous = trace.events[e.id - 1].state.generated.length
+      if (output >= previous && output < state.generated.length)
+        add('生成 ID ' + state.generated[output], '结果从输出队列送回调度器，作为后续计算的输入。', 'logits')
+    }
     const binding = state.pages.find((p) => p.group === t.group && p.block === block)
     const key = binding ? pageKey(binding, t.rank) : null
     const source = state.senderPages.find((p) => p.group === t.group && p.block === block)
@@ -100,11 +106,7 @@ export function objectHistory(trace: RequestTrace, t: Target) {
     if (e.kind === 'dispatch' && binding && state.transferring.includes(block))
       add('传递加载元数据', `${name} 的外部键与 P${binding.id} 配对。此时还没有提交数据搬运。`, 'engine')
     if (e.kind === 'wait' && binding && state.transferring.includes(block))
-      add(
-        '等待整批交付',
-        `记账 ${state.accounted}，有效 ${state.ready}。R17 本轮前向 0 个位置。`,
-        'transfer',
-      )
+      add('等待整批交付', `记账 ${state.accounted}，有效 ${state.ready}。R17 本轮前向 0 个位置。`, 'transfer')
     for (const id of e.tasks) {
       if (seen.has(id)) continue
       seen.add(id)
@@ -146,23 +148,23 @@ export function objectHistory(trace: RequestTrace, t: Target) {
       )
     usable = ready
     if (e.kind === 'resume' && ready && state.engine !== 'D' && scalar)
-      add(
-        '恢复调度',
-        `前 ${state.ready} 个位置已确认。保留该处 KV，跳过 Q${t.token + 1} 的前向。`,
-        'engine',
-      )
+      add('恢复调度', `前 ${state.ready} 个位置已确认。保留该处 KV，跳过 Q${t.token + 1} 的前向。`, 'engine')
     const range = readSpan(trace, e, t)
     if (range) {
+      const compute = e.tasks
+        .map((id) => trace.tasks[id])
+        .find((op) => op.kind === 'compute' && op.layer === t.layer)
       const caption = e.kind === 'decode' ? 'Decode' : 'Prefill'
       const last = range.end - 1
-      const query = range.start <= t.query && t.query < range.end ? t.query : last
-      const verb = range.created ? (state.failed ? '重建' : '写入') : '读取'
-      const access = c.sparse < 100 ? '掩码允许，仍需稀疏筛选' : '读取这行 K/V'
+      const query = range.created ? t.token : range.start <= t.query && t.query < range.end ? t.query : last
+      const verb = range.created ? (state.failed ? '重建' : '写入') : c.sparse < 100 ? '候选' : '读取'
+      const access =
+        c.sparse < 100 ? '掩码允许，仍需稀疏筛选' : trace.model.compressed ? '读取压缩缓存' : '读取这行 K/V'
       add(
         `${caption} · ${verb} · 查询位置 ${query + 1}`,
         `Q${spanName(range.start, range.end)} ${access}。${range.created ? '本轮新算该位置。' : '沿用 P' + range.binding.id + ' 的槽 ' + (range.binding.id * c.block + slot) + '。'}`,
         'attention',
-        { query },
+        { query, time: compute?.start ?? e.at },
       )
     }
     if (

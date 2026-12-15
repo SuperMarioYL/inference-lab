@@ -109,7 +109,33 @@ export function spatialView(
   }
   if (home && height < 450) h += 1.86
   if (!wide && level && !top && lens !== 'chip' && lens !== 'tensor' && lens !== 'groups') yaw = -21
-  const span = Math.max(w / ratio, h)
+  if (rig.guide && !top) {
+    // Reserve a gutter for projected callouts while keeping the hardware large.
+    if (lens === 'overview') {
+      pitch = 17
+      yaw = -25
+      focus.y -= 0.53
+      w = 19.65
+      h = length * 3 + 5.55
+    } else if (lens === 'hardware') {
+      pitch = rig.guide.op === 'resume' ? 46 : 34
+      yaw = rig.guide.op === 'resume' ? -8 : -24
+      w = 19.8
+      h = 9.8
+    } else if (lens === 'attention') {
+      w = 14.2
+      h = 7.35
+      pitch = 18
+    } else if (lens === 'model' && (rig.guide.op === 'choose' || rig.guide.op === 'output')) {
+      focus = v(4.75, length * 3 + 0.25, 0.28)
+      const generated = rig.guide.op === 'output'
+      pitch = generated ? 31 : 17
+      yaw = generated ? 28 : 15
+      w = generated ? 5.9 : 4.55
+      h = generated ? 3.4 : 2.77
+    }
+  }
+  const span = Math.max(w / ratio, h) * (rig.camera?.anchor ? 0.55 : 1)
   const fov = side ? 17 : home ? 28 : 30
   return frame(focus, yaw, pitch, (0.5 * span) / Math.tan((fov * Math.PI) / 360), fov)
 }

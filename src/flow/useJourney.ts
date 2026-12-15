@@ -1,3 +1,5 @@
+import { walkTarget } from '../debug/steps'
+import { guideParams, guideView, type GuidePoint } from '../guide/story'
 import { useEffectEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { clamp } from '../atlas/address'
 import { buildTour, sampleTour, secondFor } from './tour'
@@ -15,8 +17,8 @@ import {
   firstDifference,
   type Target,
 } from './inspect'
-import { configure, preset, type Scenario } from './scenario'
-import { readRoute, routeHash, type Arm, type Start, type View } from './navigation'
+import { configure, preset, replaySettings, type Scenario } from './scenario'
+import { readRoute, pairedRun, routeHash, type Arm, type Start, type View } from './navigation'
 import {
   eventAt,
   eventQuery,
@@ -79,6 +81,8 @@ export function useJourney() {
   const [camera, move] = useState<{ id: number; restore: Pose | null }>({ id: 0, restore: null })
   const stack = useRef<ReturnPoint[]>([])
   const pose = useRef<Pose | null>(null)
+  // The orthographic page and host views unmount while inspecting source-linked diagrams.
+  const walkCameras = useRef<Partial<Record<'page' | 'host', { position: number[]; scale: number }>>>({})
   const historyWrite = useRef(-Infinity)
   const [parameters, setParameters] = useState<Params>({})
   const [point, mark] = useState<[number, number]>([0, 0])
@@ -103,7 +107,7 @@ export function useJourney() {
   const [saved, savedAt] = useState<Partial<Record<Arm, View>>>({})
   const dif = useMemo(() => (b ? firstDifference(a, b) : null), [a, b])
   const info = useMemo(() => inspectTarget(trace, event, target), [trace, event, target])
-  const rotateHeads = view.study === 'rope' && (parameters.rotation ?? 1) === 1
+  const rotateHeads = view.study !== 'rope' || (parameters.rotation ?? 1) === 1
   const temperature = view.study === 'softmax' ? (parameters.softmaxScale ?? 1) : 1
   const attention = useMemo(
     () =>
@@ -147,6 +151,7 @@ export function useJourney() {
         arm,
         {
           step: view.step,
+          walk: view.walk,
           fraction: savedFraction,
           follow: tracking.shot?.frame.u,
           tour: touring ? view.tour : undefined,
@@ -161,6 +166,7 @@ export function useJourney() {
       b,
       arm,
       view.step,
+      view.walk,
       savedFraction,
       focus,
       view.study,
@@ -171,7 +177,15 @@ export function useJourney() {
       view.tour,
     ],
   )
-  const fragment = setup && !editing ? baseHash.replace('#setup?', '#lab?') : baseHash
+  const route = setup && !editing ? baseHash.replace('#setup?', '#lab?') : baseHash
+  const fragment = session.guide
+    ? '#guide?' + guideParams(session.guide)
+    : session.returnTo
+      ? route + '&' + guideParams(session.returnTo)
+      : route
+  function guideTo(guide: GuidePoint) {
+    setSession({ ...session, guide, view: guideView(a, guide) })
+  }
   const custom = useMemo(() => a.scenario.input.some((v, i) => v !== i + 1), [a])
   function reposition(restore: Pose | null = null) {
     move((c) => ({ id: c.id + 1, restore }))
@@ -191,6 +205,7 @@ export function useJourney() {
   }
   function resetInspection() {
     stack.current = []
+    walkCameras.current = {}
     say('')
     recordSkip(null)
     inspectNode('')
@@ -227,7 +242,61 @@ export function useJourney() {
     setPanel('')
     reposition()
   }
+  function walkTo(step: number, op: string, next: Target, fraction = 0) {
+    setSession((s) => ({
+      ...s,
+      setup: false,
+      view: { step, focus: trace.events[step].focus, target: next, fraction, study: '', walk: op },
+    }))
+  }
+  function startWalk() {
+    const follow = tracking.shot?.plan.consumer
+    const at = follow ?? (setup ? trace.events[1] : event)
+    const next = setup && target.token === initialTarget(trace).token ? walkTarget(trace) : target
+    pause()
+    open('')
+    setPanel('')
+    resetInspection()
+    setSession({
+      ...session,
+      b: b ?? pairedRun(trace),
+      setup: false,
+      view: {
+        step: at.id,
+        focus: at.focus,
+        target: next,
+        fraction: 0,
+        study: '',
+        walk: follow ? 'project' : at.kind,
+      },
+    })
+    play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }
   function load(id: number) {
+    if (view.walk) {
+      const a = runScenario(preset(id))
+      setSession({
+        a,
+        b: pairedRun(a),
+        arm: 'A',
+        setup: false,
+        view: {
+          step: 1,
+          focus: a.events[1].focus,
+          target: walkTarget(a),
+          fraction: 0,
+          study: '',
+          walk: 'entry',
+        },
+      })
+      resetInspection()
+      setPanel('')
+      savedAt({})
+      attach(null)
+      open('')
+      play(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return
+    }
     useConfig(preset(id), true, true)
     open('')
     explode(false)
@@ -313,6 +382,7 @@ export function useJourney() {
       arm: 'A',
       view: {
         ...view,
+        walk: undefined,
         step: 1,
         fraction: 0,
         target: {
@@ -343,11 +413,12 @@ export function useJourney() {
     pause()
     open('')
     pinTask(null)
-    if (lens !== focus || view.study || touring) push()
+    if (lens !== focus || view.study || touring || view.walk) push()
     setSession({
       ...session,
       view: {
         ...view,
+        walk: undefined,
         target: normalizeTarget(trace, target, patch),
         focus: lens,
         study: '',
@@ -371,6 +442,7 @@ export function useJourney() {
         setup: false,
         view: {
           ...view,
+          walk: undefined,
           step: place.id,
           fraction: 0,
           focus: item.focus,
@@ -391,6 +463,7 @@ export function useJourney() {
       ...session,
       view: {
         ...view,
+        walk: undefined,
         tour: undefined,
         step: e.id,
         fraction: jump ? 0 : view.fraction,
@@ -726,21 +799,7 @@ export function useJourney() {
     reposition()
   }
   function replay() {
-    const s = trace.scenario
-    const full = Math.floor(s.input.length / s.block)
-    // A completed run makes complete prompt blocks available to a new request.
-    const local = Math.min(
-      full,
-      Math.floor((s.input.length - 1) / s.block),
-      Math.max(0, trace.plan.pages - 1),
-    )
-    compare({
-      rewarmed: true,
-      local,
-      host: s.strategy === 'Off' ? 0 : Math.max(0, full - local),
-      disk: 0,
-      fault: 'none',
-    })
+    compare(replaySettings(trace.scenario, trace.plan.pages))
   }
   function pick(id: string) {
     const [key, val, arg, extra] = id.split(':')
@@ -972,7 +1031,7 @@ export function useJourney() {
     return () => clearTimeout(handle)
   }, [fragment])
   useEffect(() => {
-    if (!playing) return
+    if (!playing || view.walk) return
     if (touring && !modal) {
       let frame = 0
       let elapsed = seconds
@@ -1009,7 +1068,7 @@ export function useJourney() {
     }
     frame = requestAnimationFrame(advance)
     return () => cancelAnimationFrame(frame)
-  }, [playing, speed, touring ? null : event, modal, trace, touring])
+  }, [playing, speed, touring ? null : event, modal, trace, touring, view.walk])
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (tracking.shot) {
       if (e.key === 'Escape') exitFollow()
@@ -1031,6 +1090,7 @@ export function useJourney() {
       if (e.key === 'Escape') open('')
       return
     }
+    if (view.walk) return
     if (e.key === 'Escape') {
       if (panel && !view.study) {
         inspect('')
@@ -1066,6 +1126,9 @@ export function useJourney() {
     return () => window.removeEventListener('keydown', keyboard)
   }, [])
   return {
+    guide: session.guide,
+    returnTo: session.returnTo,
+    guideTo,
     touring,
     tour,
     seconds,
@@ -1112,11 +1175,15 @@ export function useJourney() {
     light,
     setLight,
     playing,
+    play,
+    walkTo,
+    startWalk,
     pause,
     toggle,
     speed,
     rate,
     pose,
+    walkCameras,
     camera,
     manual,
     manualControl,
@@ -1169,11 +1236,5 @@ export function useJourney() {
 }
 function previewFocus(s: Scenario): Focus {
   return ['single', 'parallel'].includes(s.deployment) ? 'board' : 'fleet'
-}
-function pairedRun(a: RequestTrace) {
-  const c = a.scenario
-  if (c.preset === 5 && ['full', 'mixed'].includes(c.model))
-    return runScenario(configure(c, { model: c.model === 'full' ? 'mixed' : 'full', strategy: 'Off' }))
-  if (c.preset === 8 && c.strategy === 'Layerwise') return runScenario(configure(c, { strategy: 'Direct' }))
 }
 export type Journey = ReturnType<typeof useJourney>

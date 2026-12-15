@@ -1,7 +1,7 @@
 import { clamp } from '../atlas/address'
 import { lesson } from '../lessons'
 import { experiment, metrics, type Params } from '../sim/experiments'
-import { head } from '../sim/math'
+import { activationWindow, headIndex } from './numerics'
 import type { RequestTrace, ExecutionEvent } from './trace'
 import type { Target } from './inspect'
 
@@ -26,7 +26,26 @@ export function projectNumbers(
     return null
   const w = localWindow(trace, event, target)
   if (w.input.length < 8 && ['blend', 'recompute', 'kvstar', 'esa', 'gsa'].includes(topic.id)) return null
-  const h = head(w.input, target.layer)
+  const linked = [
+    'embed',
+    'model',
+    'norm',
+    'ffn',
+    'residual',
+    'logits',
+    'sampling',
+    'quant',
+    'lora',
+  ].includes(id)
+  const h = linked
+    ? activationWindow(
+        w.input,
+        target.layer,
+        trace.model,
+        w.left,
+        headIndex(trace.plan, trace.scenario, target.rank, target.head),
+      )
+    : activationWindow(w.input, target.layer)
   const whole = id === 'prefill' || id === 'decode'
   const perf = topic.kind === 'metrics'
   const data = perf
@@ -39,5 +58,5 @@ export function projectNumbers(
         w.selected,
         target.layer,
       )
-  return { ...w, h, whole, perf, data, topic }
+  return { ...w, h, linked, whole, perf, data, topic }
 }

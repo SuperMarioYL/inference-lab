@@ -294,7 +294,7 @@ export function sampleWindow(a: Trace, start: number, length: number, read: Word
 }
 export function sampleFile(a: Trace, read: WordReader = sampleBits) {
   const data = new Uint8Array(a.objectSize)
-  // Reuse one short period per row so even a large GQA sample is quick to export.
+  // Model projections vary by channel. Serialize exactly the words shown in the inspector.
   const s = { ...a.s }
   const view = new DataView(data.buffer)
   for (s.layer = 0; s.layer < a.profile.layers; s.layer++) {
@@ -304,9 +304,9 @@ export function sampleFile(a: Trace, read: WordReader = sampleBits) {
       for (let i = 0; i < s.block * a.heads; i++) {
         s.slot = s.order === 'NHD' ? Math.floor(i / a.heads) : i % s.block
         s.head = s.order === 'NHD' ? i % a.heads : Math.floor(i / s.block)
-        const row = read({ ...s, dim: 0 })
         for (let d = 0; d < w; d++) {
-          view.setUint16(offset, 0x3fc0 + (((row - 0x3fc0 + 3 * d + 64) & 127) - 64), true)
+          s.dim = d
+          view.setUint16(offset, read(s), true)
           offset += 2
         }
       }

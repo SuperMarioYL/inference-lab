@@ -1,21 +1,23 @@
 import { useRef, useState, useEffect, useEffectEvent } from 'react'
 import type { Lens } from '../flow/tour'
 import type { Journey, Pose } from '../flow/useJourney'
-import { stratum } from './spatial'
+import { stratum, type SceneAnchor } from './spatial'
 import { useSelection } from './selection'
+import { chapters, words } from '../guide/story'
 
-type CameraState = { lens: Lens; top: boolean; orbit: boolean; restore?: Pose }
+type CameraState = { lens: Lens; top: boolean; orbit: boolean; restore?: Pose; anchor?: SceneAnchor }
 type Place = { state: CameraState; pose: Pose }
 export function useCamera(j: Journey, landing: boolean) {
   const selection = useSelection(j)
   const [camera, request] = useState<CameraState | null>(null)
   const [gap, setGap] = useState(2.53)
   const trail = useRef<Place[]>([])
-  const follow = j.touring ? j.sample.cue.lens : 'overview'
+  const guide = j.guide && chapters[j.guide.chapter]
+  const follow = guide?.lens ?? (j.touring ? j.sample.cue.lens : 'overview')
   const lens = camera?.lens ?? follow
   const top = camera?.top ?? false
   const active = stratum(lens)
-  const visible = j.touring || landing
+  const visible = j.touring || landing || !!guide
   function remember() {
     if (j.pose.current) trail.current.push({ state: { lens, top, orbit: false }, pose: j.pose.current })
     if (trail.current.length > 48) trail.current.shift()
@@ -71,7 +73,17 @@ export function useCamera(j: Journey, landing: boolean) {
     const [key, a, b] = id.split(':')
     const n = Number(a)
     if (key === 'focus') return look(a as Lens)
-    if (landing) {
+    if (guide && key === 'anchor') {
+      if (camera?.anchor === a) return look(lens)
+      remember()
+      request({ lens, top: false, orbit: false, anchor: a as SceneAnchor })
+      return
+    }
+    if (j.guide && (key === 'token' || key === 'key') && words.includes(n)) {
+      j.guideTo({ ...j.guide, token: n })
+      return
+    }
+    if (landing || j.guide) {
       if (['dram', 'ssd', 'chip', 'cpu', 'rack', 'hbm', 'network'].includes(key)) look('hardware')
       else if (
         [
@@ -91,6 +103,7 @@ export function useCamera(j: Journey, landing: boolean) {
         ].includes(key)
       )
         look('model')
+      else if (j.guide && ['slice', 'strand', 'bits'].includes(key)) look('tensor')
       else if (['block', 'group', 'slice', 'strand', 'empty', 'bits'].includes(key)) look('data')
       else look('execution')
       return
@@ -172,6 +185,7 @@ export function useCamera(j: Journey, landing: boolean) {
   }
   return {
     selection,
+    guide,
     camera,
     lens,
     top,

@@ -1,4 +1,4 @@
-import { sampleNext, type Readout } from './numerics'
+import { TeachingModel, type Readout } from './numerics'
 import { fmt, bytes, clamp, seq, GiB } from '../atlas/address'
 import {
   configure,
@@ -216,6 +216,7 @@ export type RequestTrace = {
   input: number[]
   /** Complete replay data. Snapshots expose only the generated prefix. */
   tokens: number[]
+  model: TeachingModel
   readouts: Readout[]
   start: number
   end: number
@@ -282,6 +283,7 @@ class Execution {
   readonly events: ExecutionEvent[] = []
   readonly tasks: Task[] = []
   readonly outputAt: number[] = []
+  readonly model: TeachingModel
   readonly tokens: number[]
   readonly readouts: Readout[] = []
   readonly jobs: JobState[]
@@ -297,6 +299,7 @@ class Execution {
     this.c = configure(s, {})
     this.tokens = [...inputIds(this.c)]
     this.p = planModel(this.c)
+    this.model = new TeachingModel(this.c,this.p,this.tokens)
     this.prefix = matchPrefix(this.c, this.p)
     this.jobs = neighbors(this.c)
     this.state = initialState(split(this.c.deployment) ? 'P' : 'M', this.jobs)
@@ -978,7 +981,7 @@ class Execution {
     const first = !s.generated.length
     const added: number[] = []
     for (let i = 0; i < count; i++) {
-      const pick = sampleNext(this.c, this.p, this.tokens)
+      const pick = this.model.sample(this.tokens.length-1)
       this.readouts.push(pick)
       this.tokens.push(pick.id)
       added.push(pick.id)
@@ -1278,6 +1281,7 @@ class Execution {
       input: this.tokens.slice(0, this.c.input.length),
       tokens: this.tokens,
       readouts: this.readouts,
+      model: this.model,
       start: events[1].at,
       end: this.now,
       first: this.outputAt[0] ?? null,

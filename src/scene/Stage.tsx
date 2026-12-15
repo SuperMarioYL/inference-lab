@@ -10,7 +10,7 @@ import { Annotations } from './Annotations'
 import { DiagramLabels } from './DiagramLabels'
 import FollowTags from './FollowTags'
 import { Labels } from '../world/labels'
-import { World } from '../world/World'
+import { World, type EventReplay } from '../world/World'
 import { closeupPhase } from '../flow/tour'
 import { buildFollow, findCopy, sampleFollow } from '../flow/follow'
 import { serverAsset } from '../world/server'
@@ -57,7 +57,7 @@ function Studio({ j }: { j: Journey }) {
   )
 }
 
-export default function Stage({ j, rig }: { j: Journey; rig: Rig }) {
+export default function Stage({ j, rig, playback }: { j: Journey; rig: Rig; playback?: EventReplay }) {
   const s = rig.selection
   const phase = closeupPhase(j.sample.cue, j.sample.portion)
   const watch =
@@ -117,12 +117,13 @@ export default function Stage({ j, rig }: { j: Journey; rig: Rig }) {
     <div
       className={'stage request-world world-' + (shot ? 'follow' : j.focus)}
       role="region"
-      aria-label={shot ? '三维数据跟拍' : caption}
+      aria-label={rig.guide ? rig.guide.name + ' · 三维场景' : shot ? '三维数据跟拍' : caption}
       data-view={shot ? 'follow' : rig.visible ? rig.lens : j.focus}
       data-world={asset ? 'ready' : asset === null ? 'fallback' : 'loading'}
       data-track={s.info.location ?? 'unbound'}
       data-clock={j.tracking.shot?.frame.time ?? j.time}
       data-lens={rig.lens}
+      data-anchor={rig.camera?.anchor}
       data-camera={rig.camera ? 'held' : 'auto'}
       data-follow-step={shot?.frame.step}
       data-page={shot?.plan.identity ?? s.info.location ?? undefined}
@@ -157,6 +158,7 @@ export default function Stage({ j, rig }: { j: Journey; rig: Rig }) {
           {asset && (
             <World
               j={j}
+              playback={playback}
               shot={shot}
               rig={rig}
               asset={asset}

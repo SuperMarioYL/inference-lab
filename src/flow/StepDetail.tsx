@@ -120,8 +120,8 @@ export function StepDetail({ j }: { j: Journey }) {
   if (e.kind === 'entry')
     return (
       <p className="selected-note">
-        #{t.token + 1} 是输入序号，ID 为 {r.input[t.token]}。索引 {t.token} = {i.block} × {c.block} +{' '}
-        {i.slot}，落在 {name}。
+        #{t.token + 1} 是输入序号，ID 为 {r.input[t.token]}。索引 {t.token} = {i.block} × {c.block} + {i.slot}
+        ，落在 {name}。
       </p>
     )
   if (e.kind === 'lookup' && s.engine !== 'D') {
@@ -152,8 +152,8 @@ export function StepDetail({ j }: { j: Journey }) {
         {name} · Rank {t.rank} · {key ? '存储键 ' + key.rank.slice(0, 10) + '… → ' : ''}P{i.ref.id}。
         {c.strategy === 'Direct' && p.parts[0]?.name === 'K' && (
           <>
-            每块每 Rank 的 {p.layersPerStage * (c.packing === 'fused' ? 1 : p.parts.length)} 个设备段由
-            Worker 解析，提交给 Store。
+            每块每 Rank 的 {p.layersPerStage * (c.packing === 'fused' ? 1 : p.parts.length)} 个设备段由 Worker
+            解析，提交给 Store。
           </>
         )}
       </p>
@@ -224,8 +224,8 @@ export function StepDetail({ j }: { j: Journey }) {
   if (e.kind === 'collective' && i.ref && c.tp > 1)
     return (
       <p className="selected-note">
-        Rank {t.rank} 的本地 H{t.head} 对应全局 H{headIndex(p, c, t.rank, t.head)}。{name} 仍映射到本 Rank
-        的 P{i.ref.id}，不会随归约搬到另一张卡。
+        Rank {t.rank} 的本地 H{t.head} 对应全局 H{headIndex(p, c, t.rank, t.head)}。{name} 仍映射到本 Rank 的
+        P{i.ref.id}，不会随归约搬到另一张卡。
       </p>
     )
   return null
@@ -249,13 +249,7 @@ export function ForwardDetail({ j }: { j: Journey }) {
         {a
           ? (a.created
               ? '本轮为 #' + (t.token + 1) + ' 新建 K/V。'
-              : '历史 #' +
-                (t.token + 1) +
-                ' · P' +
-                a.binding.id +
-                ' 的槽 ' +
-                i.linearSlot +
-                ' 保持不动。') +
+              : '历史 #' + (t.token + 1) + ' · P' + a.binding.id + ' 的槽 ' + i.linearSlot + ' 保持不动。') +
             (r.scenario.sparse < 100
               ? '稀疏筛选后再决定是否读取。'
               : '本轮有 ' + a.candidates + ' 行查询使用它。')
@@ -295,17 +289,14 @@ export function ReadoutDetail({ j }: { j: Journey }) {
   const previous = j.trace.events.findLast(
     (e) => e.id < j.event.id && e.work && e.work[1] === pick.coords.query + 1,
   )
-  const { layer, head, dim, query } = pick.coords
+  const { layer, query } = pick.coords
   return (
     <section className="control-stack">
-      {pick.channel !== null ? (
-        <p className="selected-note">
-          教学投影固定读取 L{layer} · 全局 H{head} · Q{query + 1} 的输出通道 {dim}，取值{' '}
-          {pick.channel.toFixed(7)}。切换观察头不会改变采样。
-        </p>
-      ) : (
-        <small>此模型使用专用布局，仅作合成词表演示。</small>
-      )}
+      <p className="selected-note">
+        L{layer} 的全局头 H{pick.coords.head} 通道 {pick.coords.dim} 为 {pick.headValue.toFixed(7)}
+        ，它是合并前的一个分量。教学词表使用 L{layer} 的 Q{query + 1}{' '}
+        经多头合并、前馈与残差相加后的八维向量。切换观察头不会改变采样。
+      </p>
       {pick.candidates.slice(0, 4).map((item, k) => (
         <div className={'probability-row' + (!k ? ' chosen' : '')} key={item.id}>
           <code>ID {item.id}</code>
@@ -317,17 +308,17 @@ export function ReadoutDetail({ j }: { j: Journey }) {
         </div>
       ))}
       <small>显示前 4 个候选的 logit 与概率。分母涵盖全部 16 个候选，采用贪心选择。</small>
-      {pick.channel !== null && (
-        <details>
-          <summary>展开 ID {pick.id} 的投影</summary>
-          <p className="mono-callout">
-            {winner.bias.toFixed(6)} + ({winner.scale.toFixed(6)}) × ({pick.channel.toFixed(7)} − 1.5) ={' '}
-            {winner.value.toFixed(6)}
-          </p>
-          <small>固定系数的一维演算。偏置取决于末行输入 ID 和位置，未训练语言模型权重。</small>
-        </details>
-      )}
-      {previous && pick.channel !== null && (
+      <details>
+        <summary>展开 ID {pick.id} 的投影</summary>
+        <p className="mono-callout">
+          {pick.projection.input
+            .map((v, d) => v.toFixed(5) + ' × ' + pick.projection.weights[winner.id - 300][d].toFixed(5))
+            .join(' + ')}{' '}
+          ≈ {winner.value.toFixed(6)}
+        </p>
+        <small>层输出归一化后与候选行做点积。权重为固定教学样本。</small>
+      </details>
+      {previous && (
         <button className="jump-object" onClick={() => j.inspectReadout(previous, pick)}>
           回看 Q{query + 1} 如何读取 #{j.target.token + 1} <ArrowRight />
         </button>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { initial, simulate, inspect, replay, pipeline, range } from '../src/sim/cache'
-import { head, online } from '../src/sim/math'
+import { online } from '../src/sim/math'
+import {activationWindow as head} from '../src/flow/numerics'
 import { schedule, defaultJobs, defaults, pageHistory } from '../src/sim/scheduler'
 import { experiment, metrics, cluster } from '../src/sim/experiments'
 import { catalog, chapters } from '../src/lessons'
@@ -93,7 +94,8 @@ it('never changes earlier hidden states and recovers exact softmax from tiles', 
   const a = head(base.tokens, 4)
   const b = head(simulate({ ...initial, edits: [5] }).tokens, 4)
   expect(a.k.slice(0, 5)).toEqual(b.k.slice(0, 5))
-  expect(a.k[6]).not.toEqual(b.k[6])
+  expect(a.k[6]).toEqual(b.k[6])
+  expect(a.hidden[6]).not.toEqual(b.hidden[6])
   a.weights.forEach((w, i) => {
     expect(w.reduce((x, y) => x + y)).toBeCloseTo(1)
     expect(w.slice(i + 1).every((x) => x === 0)).toBe(true)

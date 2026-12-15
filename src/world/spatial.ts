@@ -124,6 +124,9 @@ export function assembly(s: Selection, hw: Equipment, light: boolean) {
     layer: v(),
     head: v(),
     output: v(),
+    winner: v(),
+    generated: v(),
+    weight: v(),
     queue: v(),
     scheduler: v(),
     runner: v(),
@@ -312,6 +315,9 @@ export function assembly(s: Selection, hw: Equipment, light: boolean) {
     pin(a.token, model.token, world.model)
     pin(a.layer, model.active, world.model)
     pin(a.output, model.output, world.model)
+    pin(a.winner, model.winner, world.model)
+    pin(a.generated, model.generated, world.model)
+    pin(a.weight, model.weight, world.model)
     pin(a.embed, model.embed, world.model)
     pin(a.head, model.attention, world.model)
     pin(a.queue, executionLayer.queue, world.execution)

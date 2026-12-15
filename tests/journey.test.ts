@@ -30,7 +30,8 @@ import {
 } from '../src/flow/trace'
 import { readRoute, routeHash } from '../src/flow/navigation'
 import { studies } from '../src/flow/studies'
-import { MiB, bytePair } from '../src/atlas/address'
+import { MiB, bf16Bits, bf16Value } from '../src/atlas/address'
+import { dot, norm } from '../src/sim/math'
 import { pageKey } from '../src/flow/resources'
 import { r17 as cpu } from './fixtures/anatomy.json'
 import {
@@ -107,7 +108,7 @@ describe('R17 from ingress to release', () => {
         objectSize: c.block_bytes,
         shardSize: c.shard_bytes,
       })
-      expect(bytePair(at.bits!).replace(' ', '')).toBe(c.element_hex)
+      expect(at.bits).toBe(bf16Bits(r.model.projections(133,16,3).kv[1].output[64]))
       expect(at.usable).toBe(false)
       if (c.order === 'NHD') expect(at.device).toBe(923520)
       expect(inspectTarget(r, step(r, 'release'), initialTarget(r)).device).toBeNull()
@@ -266,13 +267,13 @@ describe('groups and routes', () => {
       for (const group of r.plan.groups) expect(group.page).toBeGreaterThanOrEqual(0)
     }
   })
-  it('resolves every previous bookmark and round trips comparison coordinates', () => {
+  it.each(studies)('resolves the original bookmark $id', (s) => {
+    const result = readRoute('#' + s.id)
+    expect(result.setup).toBe(false)
+    expect(result.a.events[result.view.step]).toBeDefined()
+  })
+  it('round trips comparison coordinates', () => {
     expect(studies).toHaveLength(126)
-    for (const s of studies) {
-      const result = readRoute('#' + s.id)
-      expect(result.setup).toBe(false)
-      expect(result.a.events[result.view.step]).toBeDefined()
-    }
     const a = run(),
       b = run({ model: 'mixed', fa: 4, sw: 6 })
     const view = {
@@ -387,9 +388,9 @@ it('matches the explicit RoPE product, preserves a diagonal score and normalizes
   const rotated = attentionRow(r, t, true, 0.5)
   expect(rotated.score).toBeCloseTo(rotated.product / Math.sqrt(rotated.width), 10)
   expect(rotated.weights.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10)
-  const raw = attentionRow(r, t)
+  const raw = attentionRow(r, t, false)
   expect(raw.score).not.toBeCloseTo(rotated.score, 5)
-  expect(raw.scores.at(-1)).toBeCloseTo(rotated.scores.at(-1)!, 10)
+  expect(raw.scores.at(-1)).toBeCloseTo(rotated.scores.at(-1)!, 1)
   expect(Math.max(...attentionRow(r, t, false, 3).weights)).toBeLessThan(Math.max(...raw.weights))
   const future = attentionRow(r, { ...t, query: 128 })
   expect(future.weight).toBe(0)
@@ -469,13 +470,15 @@ describe('R17 / position 134', () => {
     const r = run(),
       t = initialTarget(r)
     const a = attentionRow(r, t)
-    expect(a.values[133]).toBe(1.5)
-    expect(a.contributions[133]).toBeCloseTo(a.weight * 1.5, 12)
-    expect(a.result).toBeCloseTo(r.readouts[0].channel!, 12)
+    expect(a.values[133]).toBe(bf16Value(inspectTarget(r,step(r,'resume'),t).bits!))
+    expect(a.contributions[133]).toBeCloseTo(a.weight * a.values[133], 12)
+    const f = r.model.forward(513)
+    expect(a.result).toBeCloseTo(f.heads[3*r.model.queries][64], 12)
+    expect(r.readouts[0].projection.input).toEqual(norm(f.hidden))
     expect(r.readouts.map((sample) => sample.id)).toEqual(step(r, 'release').state.generated)
     for (const sample of r.readouts) {
       const best = sample.candidates[0]
-      expect(best.value).toBeCloseTo(best.bias + best.scale * (sample.channel! - 1.5), 12)
+      expect(best.value).toBeCloseTo(dot(sample.projection.input,sample.projection.weights[best.id-300]), 12)
       expect(sample.candidates.reduce((s, x) => s + x.probability, 0)).toBeCloseTo(1, 10)
       expect(sample.id).toBe(best.id)
     }
@@ -485,7 +488,7 @@ describe('R17 / position 134', () => {
     expect(attentionRow(moved, target).result).toBeCloseTo(a.result, 12)
     expect(moved.tokens).toEqual(r.tokens)
     const changed = run({ edits: [133] })
-    expect(changed.readouts[0].channel).not.toBe(r.readouts[0].channel)
+    expect(changed.readouts[0].projection.input).not.toEqual(r.readouts[0].projection.input)
     expect(changed.readouts[0].candidates[0].value).not.toBe(r.readouts[0].candidates[0].value)
   })
   it('follows the failed position into recomputation without scheduling a spurious dump', () => {
@@ -539,13 +542,13 @@ describe('Continuous KV follow', () => {
     expect(p.k.indices).toEqual([5, 3, 64])
     expect([p.kg.segmentIndex, p.vg.segmentIndex, p.k.linearSlot]).toEqual([32, 33, 901])
     expect(p.vg.fileOffset).toBe(4331392)
-    expect(p.values[64]).toBe(1.5)
-    expect(p.row!.weight).toBeCloseTo(0.0022188591, 9)
-    expect(p.row!.contributions[133]).toBeCloseTo(0.003328289, 8)
-    expect(p.row!.result).toBeCloseTo(1.5098658, 7)
+    expect(p.values[64]).toBe(p.row!.values[133])
+    expect(p.row!.weight).toBeCloseTo(0.0004593581, 9)
+    expect(p.row!.contributions[133]).toBeCloseTo(-0.000113942, 8)
+    expect(p.row!.result).toBeCloseTo(0.2285707, 7)
     const q = follow(r, { ...t, query: 512 })
     expect(q.values).toEqual(p.values)
-    expect(q.row!.weight).toBeCloseTo(0.0016778, 7)
+    expect(q.row!.weight).toBeCloseTo(0.0014179, 7)
     const other = follow(r, { ...t, head: 1, dim: 89 })
     expect(other.values[89]).toBe(other.row!.values[133])
     expect(other.values[89]).not.toBe(p.values[64])

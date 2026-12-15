@@ -115,7 +115,7 @@ function Projection({ j, topic }: { j: Journey; topic: Lesson }) {
   if (input.length < 8 && ['blend', 'recompute', 'kvstar', 'esa', 'gsa'].includes(topic.id))
     return <p>这项数值对照至少需要 8 个输入位置。当前输入仅 {input.length} 个，可在场景配置中增加长度。</p>
   if (!j.projection) return null
-  const { whole, perf, data: m, left } = j.projection
+  const { whole, perf, linked, data: m, left } = j.projection
   const active = m.series[j.point[0]]
   return (
     <div className="exp-block">
@@ -142,7 +142,7 @@ function Projection({ j, topic }: { j: Journey; topic: Lesson }) {
                 (left + 1) +
                 '–' +
                 (left + input.length) +
-                '，使用八维未训练投影。各行独立缩放。'
+                (linked?'，使用本请求同层的教学值与完整历史。各行独立缩放。':'，用同一权重在窗口内独立计算，不含窗口以外的历史。')
               : '局部教学对照，不修改当前请求或推理计时。'}
       </small>
       {m.formula && (

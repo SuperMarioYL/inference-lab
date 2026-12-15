@@ -17,7 +17,7 @@ import {
 
 test('R17 occupies one canvas from topology through sampling and deferred release', async ({ page }) => {
   test.setTimeout(75000)
-  await open(page)
+  await open(page, 'lab?case=3')
   await step(page, 'setup')
   const canvas = await page.locator('canvas').elementHandle()
   await snap(page, 'scene')
@@ -67,7 +67,7 @@ test('R17 occupies one canvas from topology through sampling and deferred releas
     if (name[1] === '4') await snap(page, 'tensor')
   }
   await expect(page.locator('.request-inspector')).toContainText('4,331,392 B')
-  await expect(page.locator('.request-inspector')).toContainText('1.5')
+  await expect(page.locator('.request-inspector')).toContainText('-0.2480469')
   await snap(page, 'bits')
   await button(page, '返回上一级').click()
   await expect(page.locator('.request-world')).toHaveAttribute('data-view', 'tensor')
@@ -107,7 +107,7 @@ test('R17 occupies one canvas from topology through sampling and deferred releas
 
 test('configuration uses the same ten presets and the path actually changes', async ({ page }) => {
   test.setTimeout(60000)
-  await open(page)
+  await open(page, 'lab?case=3')
   for (let n = 1; n <= 10; n++) {
     await preset(page, n)
     await button(page, '调整实验条件').click()
@@ -283,7 +283,7 @@ test('compare full and sliding attention on the same prompt and reopen Layout Gr
 
 test('narrow screen, horizontal view and theme keep the command controls reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await open(page)
+  await open(page, 'lab?case=3')
   await fit(page)
   await snap(page, 'phone')
   await button(page, '选择案例').click()
@@ -338,7 +338,7 @@ test('input mutation recalculates complete-prefix reuse for both the old and the
 })
 
 test('configure before launch, reject an impossible allocation and recover in B', async ({ page }) => {
-  await open(page)
+  await open(page, 'lab?case=3')
   await button(page, '调整实验条件').click()
   await page.getByRole('button', { name: /推理与并行/ }).click()
   const pool = field(page, 'KV 池 / Rank')
@@ -384,7 +384,7 @@ test('a layerwise task can be followed into storage and a hardware drill preserv
 test('custom token IDs, loading decisions and branch conditions survive manual setup changes', async ({
   page,
 }) => {
-  await open(page)
+  await open(page, 'lab?case=3')
   await button(page, '调整实验条件').click()
   await page.getByRole('button', { name: /请求与负载/ }).click()
   await page.locator('.req-token-input summary').click()
@@ -489,7 +489,7 @@ test('adhoc profile changes and deep links keep one internally scrollable stage 
 test('an explicit position survives changes to topology, launch and a bookmark at initialization', async ({
   page,
 }) => {
-  await open(page)
+  await open(page, 'lab?case=3')
   await button(page, '调整实验条件').click()
   await page.locator('.sequence-strip button').nth(2).click()
   await field(page, '部署架构').selectOption('cluster')
@@ -523,7 +523,7 @@ test('RoPE, Softmax and BF16 share one selected attention row without advancing 
   await expect(page.locator('.request-world')).toHaveAttribute('data-view', 'bits')
   await details(page)
   await expect(field(page, '关注位置')).toHaveValue('134')
-  await expect(page.locator('.request-inspector')).toContainText('1.5')
+  await expect(page.locator('.request-inspector')).toContainText('-0.2480469')
   await button(page, '返回上一级').click()
   await expect(field(page, '注意力温度')).toHaveValue('3')
 })
@@ -576,7 +576,7 @@ test('a complete manual replay keeps position 134 and follows every real query t
   page,
 }) => {
   test.setTimeout(96000)
-  await open(page)
+  await open(page, 'lab?case=3')
   await preset(page, 3)
   await button(page, '调整实验条件').click()
   await button(page, '发起请求 R17').click()

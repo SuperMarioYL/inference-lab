@@ -150,7 +150,7 @@ async function measurePlayback(previewMs, mode = 'request') {
   const following = mode === 'follow'
   const tour = mode === 'tour'
   await page.goto('about:blank')
-  await page.goto(tour ? url : url + (following ? '#run?case=3&step=19&follow=0' : '#setup?case=3'))
+  await page.goto(tour ? url + "#lab?case=3" : url + (following ? '#run?case=3&step=19&follow=0' : '#setup?case=3'))
   if (previewMs) {
     await page.waitForFunction(() => window.draws > 0)
     await page.waitForTimeout(previewMs)

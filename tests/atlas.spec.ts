@@ -6,7 +6,7 @@ import { readFile, stat } from 'node:fs/promises'
 const route = (n: number) => 'kv-' + String(n).padStart(2, '0')
 test('126 bookmarks open an event in the same renderer and allow interaction', async ({ page }) => {
   test.setTimeout(100000)
-  await open(page)
+  await open(page, 'lab?case=3')
   const canvas = await page.locator('canvas').elementHandle()
   const links = [
     ...catalog.map((c) => c.id),
@@ -58,7 +58,7 @@ test('data topics keep a verifiable condition and observable result in the reque
   page,
 }) => {
   test.setTimeout(90000)
-  await open(page)
+  await open(page, 'lab?case=3')
   const article = page.locator('.study-panel .study-view')
   for (const t of index.entries) {
     await test.step(t.name, async () => {
@@ -196,19 +196,19 @@ test('file inspector reads 128 bytes locally, checks sidecars, rejects wrong len
   const name = await download('导出 16 MiB 样本')
   const json = await download('导出布局清单')
   expect((await stat(name)).size).toBe(16777216)
-  expect((await readFile(name)).readUInt16LE(8661888)).toBe(0x3fc0)
+  expect((await readFile(name)).readUInt16LE(8661888)).toBe(0xbe7e)
   const manifest = JSON.parse(await readFile(json, 'utf8'))
   expect(manifest.offset).toBe(8661888)
   await raw.setInputFiles(name)
-  await expect(word).toContainText('c0 3f')
+  await expect(word).toContainText('7e be')
   await button(page, 'HND').click()
   await expect(page.locator('.study-panel')).toContainText('长度相同不能证明布局兼容')
-  await expect(word).not.toContainText('c0 3f')
-  await expect(page.locator('.request-world')).not.toHaveAttribute('aria-label', /0x3fc0/)
+  await expect(word).not.toContainText('7e be')
+  await expect(page.locator('.request-world')).not.toHaveAttribute('aria-label', /0xbe7e/)
   await meta.setInputFiles(json)
   await expect(page.locator('.study-panel')).toContainText('本地文件在此处吻合')
-  await expect(word).toContainText('1.5')
-  await expect(page.locator('.request-world')).toHaveAttribute('aria-label', /本地文件.*0x3fc0/)
+  await expect(word).toContainText('-0.2480469')
+  await expect(page.locator('.request-world')).toHaveAttribute('aria-label', /本地文件.*0xbe7e/)
   await meta.setInputFiles({
     name: 'broken.json',
     mimeType: 'application/json',
@@ -218,7 +218,7 @@ test('file inspector reads 128 bytes locally, checks sidecars, rejects wrong len
   await meta.setInputFiles(json)
   await button(page, '字节 0x00842b81').click()
   await expect(location).toHaveValue('0x00842b81')
-  await expect(word).toContainText('c0 3f')
+  await expect(word).toContainText('7e be')
   await location.fill('16777215')
   await button(page, '反查坐标').click()
   await expect(field(page, '层号 L')).toHaveValue('31')
