@@ -10,6 +10,8 @@ import { cacheOrigin, nextRead, stepKey, walkSteps, walkTarget } from '../src/de
 import { objectHistory } from '../src/flow/lineage'
 import { readRoute, routeHash } from '../src/flow/navigation'
 import excerpts from '../src/debug/excerpts.json'
+import { flowSteps, layerOf } from '../src/guide/flow'
+import { selection } from '../src/world/selection'
 import { chapters, guideParams, guideView, readPoint, repeatRuns, words } from '../src/guide/story'
 
 const run = (id = 3) => runScenario(preset(id))
@@ -251,5 +253,69 @@ describe('first request guide', () => {
     expect(changed.input.flatMap((id, i) => (r.input[i] !== id ? [i] : []))).toEqual([389])
     expect(changed.prefix.cut).toBe(384)
     expect(warm.readouts.map((x) => x.id)).toEqual(r.readouts.map((x) => x.id))
+  })
+})
+
+describe('cross-layer guide narration', () => {
+  const r = run()
+  function stepsFor(chapter: number, token: number, edited = false) {
+    const point = { chapter, token, edited }
+    const view = guideView(r, point)
+    return flowSteps(
+      selection(r, r.events[view.step], view.target),
+      point,
+      chapter === 7 ? repeatRuns(r, token) : undefined,
+    )
+  }
+
+  it('traces every selectable input through the same live address in both directions', () => {
+    for (const token of words) {
+      const write = stepsFor(3, token).find((s) => s.kind === 'data')!
+      const read = stepsFor(4, token).find((s) => s.via === 'page')!
+      expect([write.from, write.via, write.to]).toEqual(['layer', 'page', 'hbm'])
+      expect([read.from, read.via, read.to]).toEqual(['hbm', 'page', 'layer'])
+      expect(read.scene.info.location).toBeTruthy()
+      expect(read.scene.info.location).toBe(write.scene.info.location)
+      expect(read.scene.info.slot).toBe(write.scene.info.slot)
+      expect(read.scene.readsHistory).toBe(true)
+      expect(read.payload).toBe(write.payload)
+      expect(read.scene.target.query).toBe(r.input.length - 1)
+    }
+  })
+
+  it('uses the physical transfer order and includes no synthetic copy between abstract layers', () => {
+    const all = chapters.flatMap((_, i) => stepsFor(i, 389))
+    expect(new Set(all.flatMap((s) => [layerOf[s.from], layerOf[s.to]]))).toEqual(
+      new Set(['model', 'data', 'hardware', 'execution']),
+    )
+    for (const beat of all) {
+      expect(beat.seconds).toBeGreaterThan(0)
+      expect(beat.from).not.toBe(beat.to)
+      expect(beat.kind === 'copy').toBe(!!beat.task)
+      expect(beat.text).not.toMatch(/undefined|NaN|null/)
+      if (beat.kind === 'data') expect(beat.payload).toBeTruthy()
+    }
+    const copies = all.filter((s) => s.kind === 'copy')
+    expect(copies.map((s) => [s.task?.block, s.from, s.to])).toEqual([
+      [1, 'ram', 'hbm'],
+      [2, 'drive', 'ram'],
+      [2, 'ram', 'hbm'],
+    ])
+    for (const [i, beat] of copies.entries()) {
+      expect(r.tasks[beat.task!.id]).toBe(beat.task)
+      if (i) expect(copies[i - 1].task!.end).toBeLessThanOrEqual(beat.task!.start)
+    }
+    expect(stepsFor(2, 389).at(-1)).toMatchObject({ from: 'connector', to: 'scheduler', kind: 'control' })
+  })
+
+  it('follows each returned ID once and compares the correct cache snapshots', () => {
+    const rounds = stepsFor(6, 389)
+    expect(rounds.map((s) => s.payload)).toEqual(r.readouts.map((out) => 'ID ' + out.id))
+    for (const [i, s] of rounds.entries()) {
+      expect(s.scene.event.state.generated).toHaveLength(i + 1)
+      expect(s.to).toBe(i === rounds.length - 1 ? 'generated' : 'runner')
+    }
+    expect(stepsFor(7, 389).map((s) => s.scene.trace.recomputed)).toEqual([514, 130, 2])
+    expect(stepsFor(7, 389, true).map((s) => s.scene.trace.recomputed)).toEqual([130, 2, 130])
   })
 })

@@ -8,16 +8,9 @@ import { serverAsset } from '../world/server'
 import type { Rig } from '../world/useCamera'
 import { Spatial } from './Spatial'
 import { webGL } from '../scene/capability'
-import {
-  chapters,
-  guideParams,
-  guideView,
-  repeatRuns,
-  start,
-  type GuidePoint,
-  type TransferPhase,
-} from './story'
+import { chapters, guideParams, guideView, repeatRuns, start, type GuidePoint } from './story'
 import { Scene } from './Scenes'
+import { PlaybackProvider, useGuidePlayback } from './Playback'
 import './guide.css'
 
 function Header({
@@ -64,7 +57,6 @@ function Header({
 
 export function Guide({ j, rig }: { j: Journey; rig: Rig }) {
   const [spatial, setSpatial] = useState(webGL)
-  const [transfer, setTransfer] = useState<TransferPhase>('waiting')
   useEffect(() => {
     serverAsset.then((asset) => {
       if (!asset) setSpatial(false)
@@ -73,7 +65,6 @@ export function Guide({ j, rig }: { j: Journey; rig: Rig }) {
   function move(point: GuidePoint) {
     rig.resume()
     j.reposition()
-    setTransfer('waiting')
     j.guideTo(point)
   }
   const point = j.guide!
@@ -85,6 +76,7 @@ export function Guide({ j, rig }: { j: Journey; rig: Rig }) {
     [j.trace, point.token, final],
   )
   const replay = point.edited ? runs?.changed : runs?.warm
+  const flow = useGuidePlayback(j, rig, runs)
   const word = positionText(j.trace, point.token)
   const area = useRef<HTMLDivElement>(null)
   function go(chapter: number) {
@@ -93,6 +85,16 @@ export function Guide({ j, rig }: { j: Journey; rig: Rig }) {
   }
   const key = useEffectEvent((e: KeyboardEvent) => {
     if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return
+    if (
+      spatial &&
+      e.code === 'Space' &&
+      !e.repeat &&
+      !(e.target instanceof HTMLElement && e.target.closest('button:focus-visible,a:focus-visible'))
+    ) {
+      e.preventDefault()
+      flow.toggle()
+      return
+    }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     e.preventDefault()
     go(index + (e.key === 'ArrowRight' ? 1 : -1))
@@ -111,6 +113,9 @@ export function Guide({ j, rig }: { j: Journey; rig: Rig }) {
       data-event={j.event.kind}
       data-op={current.op}
       data-step={j.event.id}
+      data-kind={spatial ? flow.beat.kind : undefined}
+      data-beat={spatial ? flow.index : undefined}
+      data-play={spatial ? flow.mode : undefined}
     >
       <Header j={j} point={point} replay={replay} spatial={spatial} />
       <nav className="guide-progress" aria-label="导览步骤">
@@ -128,8 +133,10 @@ export function Guide({ j, rig }: { j: Journey; rig: Rig }) {
         ))}
       </nav>
       <div ref={area} className="guide-scroll">
-        {spatial && <Spatial j={j} rig={rig} replay={replay} transfer={transfer} onTransfer={setTransfer} />}
-        <Scene j={j} runs={runs} transfer={spatial ? transfer : 'ready'} />
+        {spatial && <Spatial j={j} rig={rig} flow={flow} />}
+        <PlaybackProvider value={spatial ? flow : null}>
+          <Scene j={j} runs={runs} transfer={spatial ? (flow.beat.task ?? 'ready') : 'ready'} />
+        </PlaybackProvider>
       </div>
       <footer className="guide-footer">
         <div className="guide-controls">
@@ -169,7 +176,7 @@ export function Guide({ j, rig }: { j: Journey; rig: Rig }) {
             )}
           </span>
           {index === 0 ? (
-            <small>跟着蓝色按钮走，每次只前进一步。</small>
+            <small>点右侧小标题重看一段，点蓝色按钮继续。</small>
           ) : (
             <button className="guide-prev" onClick={() => go(index - 1)}>
               <ArrowLeft />

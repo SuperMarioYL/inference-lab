@@ -16,17 +16,16 @@ import { equipment } from './server'
 import { assembly } from './spatial'
 import { atmosphere, dispose, v, type Hit } from './geometry'
 import { projectNotes } from './labels'
+import { flowPath } from './flowPath'
+import { layerOf } from '../guide/flow'
+import type { SceneMotion } from '../guide/Playback'
 import type { Rig } from './useCamera'
 import { frame, layerDistance, spatialView, type Viewpoint } from './viewpoint'
 
-export type EventReplay = {
-  duration: number
-  manual: boolean
-  update(time: number, fraction: number): void
-}
 type Props = {
   j: Journey
-  playback?: EventReplay
+  playback?: SceneMotion
+  packet: RefObject<HTMLSpanElement | null>
   rig: Rig
   asset: T.Group
   s: Selection
@@ -338,12 +337,15 @@ export function World(props: Props) {
       clearPick()
     }
   }, [gl, camera, macro, hw, world, invalidate])
-  // A guide step can replay the wait once without advancing the chapter.
-  const elapsed = useRef(0)
-  useLayoutEffect(() => {
-    elapsed.current = 0
-    invalidate()
-  }, [s, props.playback, invalidate])
+  const guided = !!props.playback
+  const path = useMemo(() => (guided ? flowPath(j.light) : null), [guided, j.light])
+  useLayoutEffect(
+    () => () => {
+      if (path) dispose(path.root)
+    },
+    [path],
+  )
+  useLayoutEffect(() => invalidate(), [props.playback, invalidate])
   useFrame((_, dt) => {
     const orb = controls.current,
       m = motion.current
@@ -357,19 +359,21 @@ export function World(props: Props) {
       if (Math.abs(m[key] - end) < 0.002) m[key] = end
       else invalidate()
     }
+    const detailLens = lens === 'overview' ? props.playback?.beat.lens : lens
     adjust('model', lens === 'model' || lens === 'attention')
-    adjust('math', lens === 'attention')
-    adjust('tensor', lens === 'tensor')
+    adjust('math', detailLens === 'attention')
+    adjust('tensor', detailLens === 'tensor')
     adjust('spread', j.spread && !shot)
     let time = j.tracking.shot?.frame.time ?? j.time
-    if (props.playback) {
-      const { duration, manual, update } = props.playback
-      elapsed.current = reduce && !manual ? duration : Math.min(duration, elapsed.current + frameSeconds)
-      const fraction = elapsed.current / duration
-      time = T.MathUtils.lerp(s.event.at, s.event.end, fraction)
-      update(time, fraction)
-      if (fraction < 1) invalidate()
-    } else if (rig.guide && s.event !== j.event) time = s.event.at
+    const playback = props.playback
+    const fraction = playback?.advance(frameSeconds) ?? 0
+    if (playback) {
+      const task = playback.beat.task
+      // Sample just before the right-open boundary when inspecting a completed leg.
+      if (task) time = T.MathUtils.lerp(task.start, task.end, Math.min(fraction, 1 - 1e-7))
+      else time = s.event.at
+      if (playback.playing && fraction < 1) invalidate()
+    }
     world.update(
       time,
       layerDistance(rig.gap, size.width / size.height),
@@ -394,8 +398,10 @@ export function World(props: Props) {
             : lens === 'tensor' || lens === 'attention' || lens === 'model'
               ? 0.845
               : 0
-    background.value = T.MathUtils.lerp(background.value, shade, k)
-    if (Math.abs(background.value - shade) > 0.004) invalidate()
+    if (!playback || lens !== 'overview') {
+      background.value = T.MathUtils.lerp(background.value, shade, k)
+      if (Math.abs(background.value - shade) > 0.004) invalidate()
+    }
     gl.shadowMap.autoUpdate = false
     if (gl.shadowMap.enabled && (m.spread !== Number(j.spread) || m.phase < 1 || shot))
       gl.shadowMap.needsUpdate = true
@@ -427,6 +433,21 @@ export function World(props: Props) {
       camera3.updateMatrixWorld()
       if (m.phase < 1) invalidate()
       else if (j.tracking.shot && j.tracking.orbit.current) m.manual = true
+    }
+    if (path && playback) {
+      const { beat } = playback
+      path.root.visible = lens === beat.lens || lens === 'overview'
+      if (path.root.visible) {
+        if (lens === 'overview') {
+          const layers = [layerOf[beat.from], layerOf[beat.to], beat.via && layerOf[beat.via]]
+          for (const key of ['model', 'execution', 'data'] as const)
+            world.treatment[key].value = layers.includes(key) ? 0 : 0.34
+          background.value = layers.includes('hardware') ? 0 : 0.19
+        }
+        world.connections.visible = false
+        world.traffic.visible = beat.kind === 'copy'
+        path.update(world, beat, fraction, camera3, size, props.packet.current)
+      } else if (props.packet.current) props.packet.current.style.visibility = 'hidden'
     }
     j.pose.current = {
       position: camera3.position.toArray(),
@@ -464,6 +485,7 @@ export function World(props: Props) {
   return (
     <>
       <primitive object={hw.root} dispose={null} />
+      {path && <primitive object={path.root} dispose={null} />}
       <primitive object={world.root} dispose={null} />
       {macro && <primitive object={macro.part.root} dispose={null} />}
       {model && <primitive object={model.root} dispose={null} />}

@@ -27,7 +27,7 @@ export function useCamera(j: Journey, landing: boolean) {
     remember()
     request({ lens: next, top: zenith, orbit: false })
   }
-  function manual() {
+  function manual(shown: Lens = lens) {
     j.pause()
     if (!visible) {
       j.manualControl()
@@ -35,7 +35,7 @@ export function useCamera(j: Journey, landing: boolean) {
     }
     if (!camera?.orbit) {
       remember()
-      request({ lens, top, orbit: true })
+      request({ lens: shown, top, orbit: true })
     }
   }
   function resume() {
@@ -64,7 +64,7 @@ export function useCamera(j: Journey, landing: boolean) {
     window.addEventListener('keydown', key, true)
     return () => window.removeEventListener('keydown', key, true)
   }, [])
-  function pick(id: string) {
+  function pick(id: string, shown: Lens = lens) {
     if (!id) return
     if (!visible) {
       j.pick(id)
@@ -74,9 +74,9 @@ export function useCamera(j: Journey, landing: boolean) {
     const n = Number(a)
     if (key === 'focus') return look(a as Lens)
     if (guide && key === 'anchor') {
-      if (camera?.anchor === a) return look(lens)
+      if (camera?.anchor === a) return look(shown)
       remember()
-      request({ lens, top: false, orbit: false, anchor: a as SceneAnchor })
+      request({ lens: shown, top: false, orbit: false, anchor: a as SceneAnchor })
       return
     }
     if (j.guide && (key === 'token' || key === 'key') && words.includes(n)) {

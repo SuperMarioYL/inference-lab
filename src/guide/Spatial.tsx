@@ -1,99 +1,74 @@
-import { useMemo, useState, useRef } from 'react'
-import { Layers, Rotate3D, RotateCcw, Scan, Play } from 'lucide-react'
-import type { RequestTrace } from '../flow/trace'
+import { Fragment } from 'react'
+import { layerNames } from '../flow/tour'
+import { layerOf } from './flow'
+import { ArrowRight, Layers, Rotate3D, RotateCcw, Scan, Play } from 'lucide-react'
 import type { Journey } from '../flow/useJourney'
-import { selection, transferAt } from '../world/selection'
 import type { Rig } from '../world/useCamera'
 import Stage from '../scene/Stage'
-import type { EventReplay } from '../world/World'
-import { start, type TransferPhase } from './story'
+import type { GuidePlayback } from './Playback'
 
-function transferLabel(phase: TransferPhase) {
-  if (phase === 'ready') return '搬运完成，已确认'
-  if (phase === 'waiting' || phase.block === undefined) return '等待数据交付'
-  return '第 ' + (phase.block + 1) + ' 块 · ' + (phase.kind === 'read' ? '硬盘到主机内存' : '主机内存到显存')
-}
-
-export function Spatial({
-  j,
-  rig,
-  replay,
-  transfer,
-  onTransfer,
-}: {
-  j: Journey
-  rig: Rig
-  replay?: RequestTrace
-  transfer: TransferPhase
-  onTransfer: (phase: TransferPhase) => void
-}) {
-  const scene = useMemo(() => {
-    const s = rig.selection
-    if (replay) {
-      // Show the next request's lookup, before its remaining rows are computed.
-      return selection(replay, replay.events.find((e) => e.kind === 'lookup')!, {
-        ...s.target,
-        query: replay.input.length - 1,
-      })
-    }
-    // Keep the excerpt fixed. Moving the selection should move the orange pin.
-    if (s.event.kind === 'entry') return { ...s, inputCenter: start.token }
-    if (s.event.kind !== 'resume') return s
-    // The wait owns the physical copies. Only the subsequent receipt allows
-    // the selected request to use the whole prefix.
-    const wait = s.trace.events.find((e) => e.kind === 'wait')!
-    return selection(s.trace, wait, s.target)
-  }, [rig.selection, replay])
-  const status = useRef<HTMLOutputElement>(null)
-  const [request, playAgain] = useState<{ scene: typeof scene }>()
-  const playback = useMemo<EventReplay | undefined>(() => {
-    if (scene.event.kind !== 'wait') return
-    let previous: TransferPhase | undefined
-    return {
-      duration: 6,
-      manual: request?.scene === scene,
-      update(time, progress) {
-        // Only the progress line changes every frame. The scene and the
-        // explanation share one update at each recorded transfer boundary.
-        status.current?.style.setProperty('--fill', String(progress))
-        const phase = progress === 1 ? 'ready' : (transferAt(scene, time) ?? 'waiting')
-        if (phase !== previous) {
-          previous = phase
-          onTransfer(phase)
-        }
-      },
-    }
-  }, [scene, request, onTransfer])
+export function Spatial({ j, rig, flow }: { j: Journey; rig: Rig; flow: GuidePlayback }) {
+  const { beat, motion, pause, seek } = flow
+  const transfer = j.view.walk === 'resume'
+  const lens = rig.camera?.lens ?? beat.lens
   const reset = () => {
     rig.resume()
     j.reposition()
   }
+  const active: Rig = {
+    ...rig,
+    lens,
+    selection: beat.scene,
+    manual() {
+      pause()
+      rig.manual(lens)
+    },
+    pick(id) {
+      pause()
+      rig.pick(id, lens)
+    },
+  }
+  const task = beat.task
+  const link = beat.via ? [beat.from, beat.via, beat.to] : [beat.from, beat.to]
+  const layers = Array.from(new Set(link.map((k) => layerOf[k])))
   return (
-    <section className="guide-space" aria-label="三维推理现场">
-      <Stage j={j} rig={{ ...rig, selection: scene }} playback={playback} />
-      {playback && rig.lens === 'hardware' && (
-        <output className="guide-transfer" ref={status}>
-          {transferLabel(transfer)}
+    <section className="guide-space" aria-label="三维推理现场" data-kind={beat.kind}>
+      <Stage j={j} rig={active} playback={motion} />
+      {task && lens === 'hardware' && (
+        <output className="guide-transfer">
+          第 {task.block! + 1} 块 · {task.kind === 'read' ? '硬盘到主机内存' : '主机内存到显存'}
         </output>
       )}
       <div className="guide-tools">
-        <span>
+        <span title="拖动旋转 · 滚轮缩放">
           <Rotate3D />
-          拖动旋转 · 滚轮缩放
+          拖动旋转
         </span>
-        {playback && (
-          <button
-            onClick={() => {
-              reset()
-              playAgain({ scene })
-            }}
-          >
+        <span className="flow-key">
+          <i />
+          {beat.kind === 'control' ? '指令' : beat.kind === 'copy' ? '搬运' : '数据'}
+          <span>
+            {layers.map((layer, k) => (
+              <Fragment key={layer}>
+                {k > 0 && <ArrowRight />}
+                {layerNames[layer]}层
+              </Fragment>
+            ))}
+          </span>
+        </span>
+        {transfer && (
+          <button onClick={() => seek(0, true)}>
             <Play />
             重放搬运
           </button>
         )}
-        {rig.lens !== 'overview' && (
-          <button onClick={() => rig.look('overview')}>
+        {lens !== 'overview' && (
+          <button
+            onClick={() => {
+              pause()
+              rig.look('overview')
+            }}
+          >
             <Layers />
             看全景
           </button>

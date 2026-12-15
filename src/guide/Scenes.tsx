@@ -1,3 +1,4 @@
+import { Narration, usePlayback } from './Playback'
 import type { ReactNode } from 'react'
 import {
   ArrowDown,
@@ -27,13 +28,11 @@ function Page({
   title,
   intro,
   children,
-  takeaway,
   notes,
 }: {
   title: string
   intro: ReactNode
   children: ReactNode
-  takeaway: string
   notes: Note[]
 }) {
   return (
@@ -44,7 +43,7 @@ function Page({
       </div>
       <div className="guide-layout">
         <div className="guide-figure">{children}</div>
-        <p className="guide-takeaway">{takeaway}</p>
+        <Narration />
         <ol className="guide-notes">
           {notes.map(([Icon, heading, body]) => (
             <li key={heading}>
@@ -115,6 +114,45 @@ function Passage({ j }: { j: Journey }) {
   )
 }
 
+// Rows and formula terms are alternative entry points into the same
+// narration. In the text-only fallback there is no animation to seek.
+function LinkedRow({
+  children,
+  row,
+  term,
+  className,
+  status,
+}: {
+  children: ReactNode
+  row?: number
+  term?: number
+  className?: string
+  status?: string
+}) {
+  const flow = usePlayback()
+  const index = term ?? flow?.steps.findIndex((step) => step.row === row) ?? -1
+  if (!flow || index < 0)
+    return (
+      <div className={className} data-status={status}>
+        {children}
+      </div>
+    )
+  const selected = term === undefined ? flow.beat.row === row : term === flow.index
+  return (
+    <button
+      type="button"
+      className={className}
+      data-status={status}
+      data-linked={selected}
+      aria-pressed={selected}
+      title={'单独演示 · ' + flow.steps[index].name}
+      onClick={() => flow.seek(index)}
+    >
+      {children}
+    </button>
+  )
+}
+
 function Cache({ j, transfer }: { j: Journey; transfer?: TransferPhase }) {
   const { trace: r, event: e, target: t } = j
   const received = transfer === 'ready'
@@ -143,10 +181,11 @@ function Cache({ j, transfer }: { j: Journey; transfer?: TransferPhase }) {
         const active = moving?.block === i
         const copied = moving?.block !== undefined && moving.block > i
         return (
-          <div
+          <LinkedRow
             key={i}
+            row={i}
             className="guide-cache-row"
-            data-status={usable ? 'ready' : fresh ? 'new' : active ? 'active' : 'waiting'}
+            status={usable ? 'ready' : fresh ? 'new' : active ? 'active' : 'waiting'}
           >
             <b>{spanName(start, end)}</b>
             <span>
@@ -183,7 +222,7 @@ function Cache({ j, transfer }: { j: Journey; transfer?: TransferPhase }) {
                 pending
               )}
             </strong>
-          </div>
+          </LinkedRow>
         )
       })}
       <div className="guide-meter">
@@ -200,6 +239,7 @@ function Cache({ j, transfer }: { j: Journey; transfer?: TransferPhase }) {
 }
 
 function Store({ j }: { j: Journey }) {
+  const flow = usePlayback()
   const { target: t, info, trace: r } = j
   const part = r.model.projections(t.token, t.layer, info.globalHead).cache.value[t.dim]
   return (
@@ -209,7 +249,7 @@ function Store({ j }: { j: Journey }) {
         <ArrowDown />
         为每个位置算出一份 K 和 V
       </div>
-      <div className="guide-slots">
+      <div className="guide-slots" data-writing={flow?.index === 2 || flow?.index === 3}>
         <div>
           <Cpu />
           显存页 P{info.ref!.id} <small>第 {info.slot + 1} 格</small>
@@ -222,7 +262,8 @@ function Store({ j }: { j: Journey }) {
           ))}
         </div>
         <div className="guide-value">
-          「{positionText(r, t.token)}」的 V 第 {t.dim + 1} 项 <b>{numberText(part, 8)}</b>
+          「{positionText(r, t.token)}」的 V 第 {t.dim + 1} 项{' '}
+          <b>{flow?.index === 0 ? '已预留，待计算' : numberText(part, 8)}</b>
         </div>
       </div>
       <p className="guide-caption">
@@ -246,17 +287,17 @@ function Read({ j }: { j: Journey }) {
       </div>
       <Words j={j} />
       <div className="guide-math">
-        <span>
+        <LinkedRow term={1}>
           第 {info.slot + 1} 格的值<b>{numberText(row.values[t.token], 8)}</b>
-        </span>
+        </LinkedRow>
         <i>×</i>
-        <span>
+        <LinkedRow term={2}>
           分到的权重<b>{(row.weight * 100).toFixed(4)}%</b>
-        </span>
+        </LinkedRow>
         <i>≈</i>
-        <span>
+        <LinkedRow term={3}>
           这个词的贡献<b>{row.contributions[t.token].toFixed(7)}</b>
-        </span>
+        </LinkedRow>
       </div>
       <p className="guide-caption">
         点不同的词，对比它们各自的贡献。{r.input.length} 个位置合起来约为 {row.result.toFixed(6)}。
@@ -266,6 +307,7 @@ function Read({ j }: { j: Journey }) {
 }
 
 function Candidates({ r }: { r: RequestTrace }) {
+  const flow = usePlayback()
   const { candidates, id } = r.readouts[0]
   return (
     <div className="guide-candidates">
@@ -273,7 +315,7 @@ function Candidates({ r }: { r: RequestTrace }) {
         候选词元的概率 <small>只看前 3 名</small>
       </h2>
       {candidates.slice(0, 3).map((c) => (
-        <div key={c.id} data-active={c.id === id}>
+        <div key={c.id} data-active={c.id === id} data-linked={flow?.beat.row === 0 && c.id === id}>
           <span>ID {c.id}</span>
           <i>
             <b style={{ width: c.probability * 100 + '%' }} />
@@ -282,8 +324,14 @@ function Candidates({ r }: { r: RequestTrace }) {
         </div>
       ))}
       <p>
-        <Check />
-        选择概率最高的 <b>ID {id}</b>
+        {flow && flow.index !== 2 ? (
+          '先给每个候选打分，再看谁的概率最高。'
+        ) : (
+          <>
+            <Check />
+            选择概率最高的 <b>ID {id}</b>
+          </>
+        )}
       </p>
     </div>
   )
@@ -299,14 +347,14 @@ function Outputs({ r }: { r: RequestTrace }) {
         <span>新输出</span>
       </div>
       {r.readouts.map(({ id, coords }, i) => (
-        <div key={i}>
+        <LinkedRow key={i} row={i}>
           <span>第 {i + 1} 轮</span>
           <span>
             #{coords.query + 1}　{!i ? '「？」' : 'ID ' + r.tokens[coords.query]}
           </span>
           <ArrowRight />
           <b>ID {id}</b>
-        </div>
+        </LinkedRow>
       ))}
       <p className="guide-caption">从第二行开始，每行的输入都是上一行的输出。</p>
     </div>
@@ -362,25 +410,20 @@ function Replay({ j, runs }: { j: Journey; runs: RepeatRuns }) {
     <Page
       title={
         edited
-          ? `只改「${word}」，为什么要算 ${changed.recomputed} 个位置？`
+          ? `只改「${word}」，要算 ${changed.recomputed} 个位置？`
           : `再问一次，为什么只算 ${warm.recomputed} 个位置？`
       }
       intro={
         edited
-          ? `把第 ${t.token + 1} 个词元换掉，其余输入和缓存条件保持不变。最后一行显示现在要重算多少个位置。`
+          ? `只换掉第 ${t.token + 1} 个词元，其他输入和缓存条件保持不变。`
           : `假设输入完全一样，保存好的整块缓存都还在。这次连「${word}」也能直接复用。`
-      }
-      takeaway={
-        edited
-          ? `第 ${same + 1}–${saved} 个位置属于同一个缓存块。只改其中一个词，整块 ${r.scenario.block} 个位置都要重新算。`
-          : `上次多存了第 ${r.prefix.cut + 1}–${saved} 个位置。末尾 ${warm.recomputed} 个没凑满一块，仍要计算。`
       }
       notes={notes}
     >
       <div className="guide-replay">
         <h2>对比 {r.input.length} 个位置的输入计算量</h2>
-        {comparisons.map(([label, run]) => (
-          <div key={label}>
+        {comparisons.map(([label, run], i) => (
+          <LinkedRow key={label} row={i} className="comparison-row">
             <p>
               <b>{label}</b>
               <span>复用 {r.input.length - run.recomputed}</span>
@@ -389,7 +432,7 @@ function Replay({ j, runs }: { j: Journey; runs: RepeatRuns }) {
             <div className="guide-meter">
               <i style={{ width: (1 - run.recomputed / r.input.length) * 100 + '%' }} />
             </div>
-          </div>
+          </LinkedRow>
         ))}
         <button className="guide-edit" onClick={() => j.guideTo({ ...j.guide!, edited: !edited })}>
           <ArrowLeftRight />
@@ -412,7 +455,6 @@ export function Scene({ j, runs, transfer }: { j: Journey; runs?: RepeatRuns; tr
         <Page
           title={`读到问号时，模型怎么用上前面的「${word}」？`}
           intro="假设你发给模型一份航海记录，想让它根据前文回答问题。我们跟着其中一个词走一遍。"
-          takeaway={`橙色小柱标出「${word}」，它是 ${n} 个小片段里的第 ${position} 个。这样的小片段叫词元。`}
           notes={[
             [
               FileText,
@@ -435,7 +477,6 @@ export function Scene({ j, runs, transfer }: { j: Journey; runs?: RepeatRuns; tr
         <Page
           title="哪些地方已经算过了？"
           intro={`上次算好的中间结果叫缓存。这里每 ${r.scenario.block} 个位置存成一块，系统从头逐块查找。`}
-          takeaway={`显存是计算卡上的内存。只有前 ${e.state.ready} 个位置能直接用。「${word}」在第 ${position} 个位置，还得算。`}
           notes={[
             [
               Cpu,
@@ -462,11 +503,6 @@ export function Scene({ j, runs, transfer }: { j: Journey; runs?: RepeatRuns; tr
         <Page
           title={transfer === 'ready' ? `这次只要新算 ${r.recomputed} 个位置` : '先把两块缓存送回显存'}
           intro={`UCM 把两块缓存送进显存。等负责安排计算的 vLLM 调度器确认后，模型就能跳过前 ${e.state.ready} 个位置。`}
-          takeaway={
-            transfer === 'ready'
-              ? `两块都确认了。现在只剩 ${n} − ${e.state.ready} = ${r.recomputed} 个位置要算。`
-              : '跟着橙色数据块看。第二块先到，也要等第三块一起确认，才能接着算。'
-          }
           notes={[
             [
               MemoryStick,
@@ -495,8 +531,7 @@ export function Scene({ j, runs, transfer }: { j: Journey; runs?: RepeatRuns; tr
       return (
         <Page
           title={`「${word}」算完，显存里存了什么？`}
-          intro={`第一批处理第 ${spanName(...e.work!)} 个位置。模型为「${word}」算出两组数，叫作键（K）和值（V）。`}
-          takeaway={`K 用来比较相关程度，V 保存内容。橙色标记就是「${word}」在这页的第 ${info.slot + 1} 格，记住 V 里的这个数。`}
+          intro={`第一批处理第 ${spanName(...e.work!)} 个位置。键 K 用来比较相关程度，值 V 保存内容。`}
           notes={[
             [ScanText, '用 K 判断相关程度', '读到问题时，模型会用每个位置的 K 来判断这个位置有多相关。'],
             [
@@ -519,7 +554,6 @@ export function Scene({ j, runs, transfer }: { j: Journey; runs?: RepeatRuns; tr
         <Page
           title={`读到「？」时，又用上了「${word}」`}
           intro={`模型算完前两批，读到了最后一个位置。它把前文的信息汇在一起，每个词占的比重可以不同。`}
-          takeaway={`问号的查询和各个 K 做比较，分配权重。再把刚才存的 V 乘上权重，就得到「${word}」的这一份贡献。`}
           notes={[
             [
               ScanText,
@@ -542,7 +576,6 @@ export function Scene({ j, runs, transfer }: { j: Journey; runs?: RepeatRuns; tr
         <Page
           title="模型怎么选出第一个结果？"
           intro={`「${word}」的贡献已计入刚才的总和 ${first.headValue.toFixed(6)}。模型把它和其他计算结果合在一起，再给候选词元打分。`}
-          takeaway={`橙色柱对应概率最高的编号。这里用固定的教学权重演示选择过程，输出编号没有对应的中文答案。`}
           notes={[
             [
               Cpu,
@@ -569,7 +602,6 @@ export function Scene({ j, runs, transfer }: { j: Journey; runs?: RepeatRuns; tr
         <Page
           title="刚生成的结果，成了下一轮的输入"
           intro={`第一个输出 ID ${first.id} 接到原文后面，占第 ${n + 1} 个位置。模型据此再选一个，直到返回 ${r.scenario.output} 个结果。`}
-          takeaway={`每轮都能读「${word}」的缓存。这次只要 ${r.readouts.length} 个结果，最后的 ID ${r.readouts.at(-1)!.id} 就不用再送回模型。`}
           notes={[
             [Database, '前文的缓存继续用', `「${word}」的 K 和 V 仍在显存中。新位置可以继续读它们。`],
             [

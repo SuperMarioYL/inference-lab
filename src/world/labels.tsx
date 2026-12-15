@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import * as T from 'three'
+import type { Beat } from '../guide/flow'
 import { guideLabels } from '../guide/labels'
 import { bytes } from '../atlas/address'
 import { blockStatus, transferAt, type Selection } from './selection'
@@ -99,7 +100,10 @@ function notes(j: Journey, rig: Rig, s: Selection, time: number): Note[] {
           : p.parts.map((a) => a.name).join(' / '),
       'focus:attention',
     )
-    const route = isMoe(c.model) && !e.verification ? r.model.forward(t.query,t.layer).experts.map(expert=>expert.id) : null
+    const route =
+      isMoe(c.model) && !e.verification
+        ? r.model.forward(t.query, t.layer).experts.map((expert) => expert.id)
+        : null
     add(
       'output',
       route ? 'MoE · 路由示例' : e.verification ? '草稿验证' : '输出投影',
@@ -220,19 +224,24 @@ function notes(j: Journey, rig: Rig, s: Selection, time: number): Note[] {
 }
 
 export function Labels({
+  beat,
   overlay,
   j,
   rig,
   s,
   time,
 }: {
+  beat?: Beat
   overlay: RefObject<HTMLDivElement | null>
   j: Journey
   rig: Rig
   s: Selection
   time: number
 }) {
-  const labels = rig.guide ? guideLabels(j, rig, s) : notes(j, rig, s, time)
+  const active = beat && (rig.lens === beat.lens || rig.lens === 'overview') ? beat : undefined
+  const linked = (at: SceneAnchor) =>
+    active?.from === at ? 'from' : active?.to === at ? 'to' : active?.via === at ? 'via' : undefined
+  const labels = rig.guide ? guideLabels(j, rig, s, active) : notes(j, rig, s, time)
   const next = j.tour.stops[j.sample.index + 1]
   if (j.touring && j.view.tour?.practice && next) {
     const { lens } = rig
@@ -262,8 +271,8 @@ export function Labels({
   return (
     <div ref={overlay} className="spatial-notes" data-guide={rig.guide ? rig.lens : undefined}>
       <svg aria-hidden="true">
-        {labels.map((_, k) => (
-          <g key={k}>
+        {labels.map((n, k) => (
+          <g key={k} data-link={linked(n.at)}>
             <path />
             <circle r={3.3} />
           </g>
@@ -273,6 +282,7 @@ export function Labels({
         <button
           key={k}
           data-at={n.at}
+          data-link={linked(n.at)}
           data-object={n.action}
           aria-pressed={rig.guide && n.action.startsWith('anchor:') ? rig.camera?.anchor === n.at : undefined}
           data-left={n.left ? 'y' : 'n'}

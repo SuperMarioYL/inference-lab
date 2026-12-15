@@ -10,7 +10,8 @@ import { Annotations } from './Annotations'
 import { DiagramLabels } from './DiagramLabels'
 import FollowTags from './FollowTags'
 import { Labels } from '../world/labels'
-import { World, type EventReplay } from '../world/World'
+import { World } from '../world/World'
+import type { SceneMotion } from '../guide/Playback'
 import { closeupPhase } from '../flow/tour'
 import { buildFollow, findCopy, sampleFollow } from '../flow/follow'
 import { serverAsset } from '../world/server'
@@ -57,7 +58,7 @@ function Studio({ j }: { j: Journey }) {
   )
 }
 
-export default function Stage({ j, rig, playback }: { j: Journey; rig: Rig; playback?: EventReplay }) {
+export default function Stage({ j, rig, playback }: { j: Journey; rig: Rig; playback?: SceneMotion }) {
   const s = rig.selection
   const phase = closeupPhase(j.sample.cue, j.sample.portion)
   const watch =
@@ -77,6 +78,7 @@ export default function Stage({ j, rig, playback }: { j: Journey; rig: Rig; play
   const notesRef = useRef<HTMLDivElement>(null)
   const glyphs = useRef<SVGSVGElement>(null)
   const tip = useRef<HTMLSpanElement>(null)
+  const packet = useRef<HTMLSpanElement>(null)
   const [asset, setAsset] = useState<T.Group | null>()
   useEffect(() => {
     serverAsset.then(setAsset)
@@ -123,6 +125,9 @@ export default function Stage({ j, rig, playback }: { j: Journey; rig: Rig; play
       data-track={s.info.location ?? 'unbound'}
       data-clock={j.tracking.shot?.frame.time ?? j.time}
       data-lens={rig.lens}
+      data-from={playback?.beat.from}
+      data-to={playback?.beat.to}
+      data-via={playback?.beat.via}
       data-anchor={rig.camera?.anchor}
       data-camera={rig.camera ? 'held' : 'auto'}
       data-follow-step={shot?.frame.step}
@@ -158,6 +163,7 @@ export default function Stage({ j, rig, playback }: { j: Journey; rig: Rig; play
           {asset && (
             <World
               j={j}
+              packet={packet}
               playback={playback}
               shot={shot}
               rig={rig}
@@ -204,7 +210,14 @@ export default function Stage({ j, rig, playback }: { j: Journey; rig: Rig; play
         )
       )}
       {asset === undefined && webGL && <span className="metal-loading">正在装配服务器…</span>}
-      {asset && !model && showLabels && <Labels overlay={keys} s={s} j={j} rig={rig} time={j.time} />}
+      {asset && !model && showLabels && (
+        <Labels overlay={keys} s={s} j={j} rig={rig} time={j.time} beat={playback?.beat} />
+      )}
+      {playback?.beat.payload && (
+        <span ref={packet} className="flow-packet" aria-hidden="true">
+          {playback.beat.payload}
+        </span>
+      )}
       {lost && <p className="lost">正在恢复图形上下文</p>}
       {shot && j.annotated && <FollowTags j={j} overlay={tags} />}
       {webGL && !shot && model && model.ticks.size > 0 && <DiagramLabels model={model} svg={glyphs} />}

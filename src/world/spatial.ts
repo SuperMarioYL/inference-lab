@@ -186,6 +186,7 @@ export function assembly(s: Selection, hw: Equipment, light: boolean) {
   const channels = Array.from({ length: 12 }, () => thread(traffic, amber))
   const packets = batch(traffic, 360, 'dot')
   const cargo = batch(traffic, 28, 'tile')
+  const transport = new T.CubicBezierCurve3()
   const stamp = v()
   function animate(time: number) {
     const currentOp = transferAt(s, time)
@@ -202,7 +203,10 @@ export function assembly(s: Selection, hw: Equipment, light: boolean) {
       const fraction = progress(task, time)
       const key = 'transfer:' + task.id
       const point = curve.getPoint(fraction, stamp)
-      if (currentOp === task && hop === 0) a.moving.copy(point)
+      if (currentOp === task && hop === 0) {
+        a.moving.copy(point)
+        transport.copy(curve)
+      }
       line.userData = { action: key, hint: task.name }
       const block = task.kind === 'read' || task.kind === 'h2d' || task.kind === 'write'
       if (block) cargo.add(point.x, point.y + 0.051, point.z, 0.296, 0.173, 0.27, color, key, task.name)
@@ -401,6 +405,6 @@ export function assembly(s: Selection, hw: Equipment, light: boolean) {
     join(5, a.connector, a.page, !!i.ref && !!e.state.transferring.length)
     ends.commit()
   }
-  return { root, world, anchors, update, traffic, connections, hidden }
+  return { root, world, anchors, update, traffic, transport, connections, hidden, treatment }
 }
 export type Space = ReturnType<typeof assembly>

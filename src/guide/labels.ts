@@ -1,4 +1,5 @@
 import { positionText } from '../debug/input'
+import type { Beat } from './flow'
 import type { Lens } from '../flow/tour'
 import type { Journey } from '../flow/useJourney'
 import type { Selection } from '../world/selection'
@@ -9,11 +10,12 @@ type Label = { at: SceneAnchor; label: string; value: string; action: string; le
 
 // Each caption points to a world-space anchor on the selected request, never
 // to fixed screen coordinates. A lens change keeps the same teaching step.
-export function guideLabels(j: Journey, rig: Rig, s: Selection): Label[] {
+export function guideLabels(j: Journey, rig: Rig, s: Selection, beat?: Beat): Label[] {
   const { target: t, info: i, trace: r } = s
   const word = positionText(j.trace, t.token)
   const id = '#' + (t.token + 1)
-  const name = word + ' ' + id
+  const changed = r.scenario.edits.includes(t.token)
+  const name = (changed ? '已替换' : word) + ' ' + id
   const page = i.ref ? 'P' + i.ref.id + ' · 第 ' + (i.slot + 1) + ' 格' : '尚未分配'
   const labels: Label[] = []
   function note(at: SceneAnchor, label: string, value: string, action: Lens, left = false) {
@@ -21,14 +23,63 @@ export function guideLabels(j: Journey, rig: Rig, s: Selection): Label[] {
       rig.lens === action || (rig.lens === 'hardware' && at === 'hbm') ? 'anchor:' + at : 'focus:' + action
     labels.push({ at, label, value, action: focus, left })
   }
+  const on = (at: SceneAnchor) => beat?.from === at || beat?.to === at || beat?.via === at
   switch (rig.lens) {
     case 'overview':
     case 'side':
-      note('token', '输入 · ' + (j.guide?.edited ? id : name), '橙色为当前词元', 'model', true)
-      note('output', '模型', '预测下一个词', 'model')
-      note('scheduler', '调度器', 'vLLM 安排计算', 'execution', true)
-      note('tensor', '缓存', '保存算好的数据', 'data')
-      note('die', '计算卡', '执行模型计算', 'hardware', true)
+      if (on('layer')) {
+        note(
+          'layer',
+          '模型层 L' + t.layer,
+          on('output') ? '合并信息' : rig.guide?.op === 'sum' ? '读取前文' : '计算 K 和 V',
+          'model',
+          on('output') || on('weight'),
+        )
+      }
+      if (on('weight') && s.row)
+        note('weight', name, '权重 ' + (s.row.weight * 100).toFixed(4) + '%', 'attention')
+      if (on('winner')) {
+        const chosen = r.readouts[Math.max(0, s.event.state.generated.length - 1)].candidates[0]
+        note(
+          'winner',
+          '候选 ID ' + chosen.id,
+          (chosen.probability * 100).toFixed(2) + '% · 最高',
+          'model',
+          on('generated'),
+        )
+      }
+      if (on('generated'))
+        note(
+          'generated',
+          '输出 ID ' + s.event.state.generated.at(-1),
+          on('runner') ? '送回下一轮' : '返回结果',
+          'model',
+        )
+      if (on('output')) note('output', '输出层', '给候选打分', 'model', on('winner'))
+      else if (!on('layer') && !on('generated')) note('output', '模型层', '预测下一个词', 'model')
+      if (rig.guide?.op === 'entry') note('token', '输入 · ' + name, '选中的词元', 'model', true)
+      if (on('queue')) note('queue', '等待队列', '请求 R17', 'execution', true)
+      if (on('scheduler') || (!on('queue') && !on('runner') && !on('connector')))
+        note('scheduler', '执行层 · 调度器', 'vLLM 安排计算', 'execution', !on('queue'))
+      if (on('runner'))
+        note('runner', '执行器', rig.guide?.op === 'output' ? '准备下一轮' : '调用模型', 'execution')
+      if (on('connector')) note('connector', 'UCM 接口', '管理外部缓存', 'execution')
+      if (on('block')) note('block', '第 ' + (i.block + 1) + ' 块', name, 'data', !on('scheduler'))
+      if (on('page')) note('page', '缓存地址', page, 'data', on('tensor'))
+      if (on('tensor'))
+        note(
+          'tensor',
+          i.kind.name + ' · 第 ' + (t.dim + 1) + ' 项',
+          '第 ' + (i.slot + 1) + ' 格的内容',
+          'tensor',
+        )
+      else if (!on('page') && !on('block')) note('tensor', '数据层 · 缓存', '保存算好的数据', 'data')
+      if (on('hbm'))
+        note('hbm', '显存', i.ref ? '计算卡 ' + t.rank : '计算卡上的内存', 'hardware', !on('ram'))
+      if (on('ram')) note('ram', '主机内存', beat?.task ? '缓存的中转站' : '第二块', 'hardware', true)
+      if (on('drive')) note('drive', '硬盘', '第三块', 'hardware')
+      if (!on('hbm') && !on('ram') && !on('drive'))
+        note('die', '硬件层 · 计算卡', '执行模型计算', 'hardware', true)
       break
     case 'hardware':
     case 'chip':
@@ -60,7 +111,7 @@ export function guideLabels(j: Journey, rig: Rig, s: Selection): Label[] {
     case 'data':
       note(
         'block',
-        j.guide?.edited ? '已替换 ' + id : name,
+        name,
         '第 ' + (i.block * r.scenario.block + 1) + '–' + (i.block + 1) * r.scenario.block + ' 个位置',
         'data',
         true,
@@ -92,14 +143,14 @@ export function guideLabels(j: Journey, rig: Rig, s: Selection): Label[] {
       const distribution = rig.guide?.op === 'choose'
       if (output || distribution) {
         note('output', '输出投影', '给候选词元打分', 'model', true)
-        const chosen = output ? r.readouts.at(-1)! : r.readouts[0]
+        const chosen = output ? r.readouts[s.event.state.generated.length - 1] : r.readouts[0]
         note(
           'winner',
           '选中 ID ' + chosen.id,
           (chosen.candidates[0].probability * 100).toFixed(2) + '% · 最高',
           'model',
         )
-        if (output)
+        if (output || on('generated'))
           note(
             'generated',
             '已生成 ' + s.event.state.generated.length + ' 个',
